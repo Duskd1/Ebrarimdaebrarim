@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="rose">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kaan & Ebrar</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=1I-D-dXB3n7kMbiEa1vQ5mKorzXBuNJmbiA6AdFUb-IBxwZdS6zuoSutygypa0DPp8NX3pkMHSn2BP-njt0CtoK2FLL0dFyoEq27k8VjW0oVzL-dwrwkcOgGH9cj-dmj8ZO71nrJefQWHy8xpGAWbKDp3RUy6NQ-eEJPqIV13IhjbdL9HFh3ECZR-MMbl_njN-RENbhMlxRZ11dd2U-2KazXC68xnULOJzovc6WJDRVHGfImGBz602UvWNaJln0dMEacjGNnuoKTHsVnThK2wJuz9l-e7Hq1rEN5VdoF7uEM-pAY2KgUYvG5eUZ3hFbL" charset="UTF-8"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <style>
+    :root, [data-theme="rose"] { --bg:#180716; --card:#2b0e28; --border:rgba(255,117,151,.35); --accent:#ff3e71; --text:#fff5f8; --muted:#d9b8c7; --nav:#110410; }
+    [data-theme="starry"] { --bg:#0b0a22; --card:#1b1842; --border:rgba(167,139,250,.35); --accent:#8b5cf6; --text:#f5f3ff; --muted:#c4b5fd; --nav:#070617; }
+    [data-theme="emerald"] { --bg:#061b16; --card:#0d3329; --border:rgba(52,211,153,.35); --accent:#10b981; --text:#ecfdf5; --muted:#a7f3d0; --nav:#03110e; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; }
+    .app { width:100%; max-width:480px; min-height:100vh; padding-bottom:84px; position:relative; }
+    .top { position:sticky; top:0; z-index:20; background:var(--nav); border-bottom:1px solid var(--border); padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .role-btn { border:1px solid var(--border); background:transparent; color:var(--muted); padding:5px 10px; border-radius:999px; font-weight:700; font-size:12px; cursor:pointer; }
+    .role-btn.on-kaan { background:#0284c7; color:#fff; border-color:#0284c7; }
+    .role-btn.on-ebrar { background:#db2777; color:#fff; border-color:#db2777; }
+    .page { display:none; padding:12px; flex-direction:column; gap:12px; }
+    .page.active { display:flex; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+    .title { font-weight:800; font-size:14px; color:var(--accent); display:flex; justify-content:space-between; align-items:center; }
+    .big-heart { width:96px; height:96px; border-radius:50%; border:none; background:var(--accent); color:#fff; font-size:40px; align-self:center; cursor:pointer; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .box { background:rgba(0,0,0,.22); border:1px solid var(--border); border-radius:12px; padding:10px; text-align:center; }
+    .box strong { display:block; font-size:20px; }
+    .input { width:100%; background:rgba(0,0,0,.25); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:12px; font-size:14px; }
+    .btn { width:100%; border:none; background:var(--accent); color:#fff; padding:11px; border-radius:12px; font-weight:800; font-size:14px; cursor:pointer; }
+    .btn2 { width:100%; border:1px solid var(--border); background:rgba(255,255,255,.08); color:var(--text); padding:10px; border-radius:12px; font-weight:700; font-size:13px; cursor:pointer; }
+    #map { width:100%; height:270px; border-radius:14px; overflow:hidden; border:1px solid var(--border); }
+    .nav { position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:480px; background:var(--nav); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(5,1fr); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); z-index:50; }
+    .nav button { background:none; border:none; color:var(--muted); padding:6px 2px; border-radius:10px; font-size:11px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; }
+    .nav button.active { color:#fff; background:var(--accent); }
+    .toast { position:fixed; top:64px; left:50%; transform:translateX(-50%); background:var(--accent); color:#fff; padding:8px 14px; border-radius:999px; font-size:12px; font-weight:800; z-index:90; display:none; }
+    .toast.show { display:block; }
+    .photo-item { background:rgba(0,0,0,.22); border:1px solid var(--border); border-radius:12px; padding:8px; display:flex; gap:10px; align-items:center; }
+    .photo-item img { width:64px; height:64px; object-fit:cover; border-radius:8px; }
+    .pin { background:var(--accent); color:#fff; padding:4px 8px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; border:2px solid #fff; transform:translate(-50%,-100%); }
+    .pin.kaan { background:#0284c7; }
+    .pin.ebrar { background:#db2777; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div class="app">
+    <div class="top">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="dot" style="width:9px;height:9px;border-radius:50%;background:#f59e0b;"></span>
+        <strong style="font-size:15px;">Kaan & Ebrar</strong>
+        <span id="daysBadge" style="font-size:12px;color:var(--muted);">0 gün</span>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button type="button" id="rKaan" class="role-btn" onclick="setRole('kaan')">Kaan</button>
+        <button type="button" id="rEbrar" class="role-btn" onclick="setRole('ebrar')">Ebrar</button>
+      </div>
+    </div>
+
+    <div id="p-home" class="page active">
+      <div class="card" style="text-align:center;">
+        <div class="title"><span>Kalp Sayacı</span><span id="syncStatus">Bağlanıyor</span></div>
+        <button type="button" class="big-heart" onclick="sendHeart()">❤️</button>
+        <div class="row2">
+          <div class="box"><span style="font-size:12px;color:var(--muted);">Kaan</span><strong id="kLove">0</strong></div>
+          <div class="box"><span style="font-size:12px;color:var(--muted);">Ebrar</span><strong id="eLove">0</strong></div>
+        </div>
+        <button type="button" class="btn2" onclick="forcePull()">Şimdi Eşitle 🔄</button>
+      </div>
+      <div class="card">
+        <div class="title"><span>Dürtme</span></div>
+        <div class="row2">
+          <button type="button" class="btn2" onclick="sendNote('Seni çok özledim ❤️')">Özledim ❤️</button>
+          <button type="button" class="btn2" onclick="sendNote('Aklımdasın 💭')">Aklımdasın 💭</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="p-map" class="page">
+      <div class="card">
+        <div class="title"><span>Canlı Harita</span><span id="distTxt">-</span></div>
+        <div id="map"></div>
+        <button type="button" class="btn" onclick="updateLoc()">Konumumu Güncelle 📍</button>
+        <div class="row2">
+          <div class="box" style="text-align:left;"><strong style="font-size:13px;color:#38bdf8;">Kaan</strong><div id="kLoc" style="font-size:12px;color:var(--muted);">Yok</div></div>
+          <div class="box" style="text-align:left;"><strong style="font-size:13px;color:#f472b6;">Ebrar</strong><div id="eLoc" style="font-size:12px;color:var(--muted);">Yok</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="p-photos" class="page">
+      <div class="card">
+        <div class="title"><span>Fotoğraf Ekle</span></div>
+        <input type="file" accept="image/*" class="input" onchange="pickPhoto(event)" />
+        <input id="pCap" class="input" placeholder="Not..." />
+        <button type="button" class="btn" onclick="addPhoto()">Kaydet & Gönder</button>
+      </div>
+      <div class="card" id="photoList"></div>
+    </div>
+
+    <div id="p-pet" class="page">
+      <div class="card" style="text-align:center;">
+        <div class="title"><span id="petName">🐾 Şila</span><span id="petXp">0 XP</span></div>
+        <div style="font-size:64px;">🐱</div>
+        <div class="row2">
+          <button type="button" class="btn2" onclick="feedPet('hunger')">🍓 Mama</button>
+          <button type="button" class="btn2" onclick="feedPet('happy')">🫶 Sev</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="title"><span>Notlar</span></div>
+        <div style="display:flex;gap:6px;">
+          <input id="nInp" class="input" placeholder="Not yaz..." />
+          <button type="button" class="btn" style="width:auto;padding:0 16px;" onclick="sendNote()">At</button>
+        </div>
+        <div id="noteList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+
+    <div id="p-settings" class="page">
+      <div class="card">
+        <div class="title"><span>Ayarlar</span></div>
+        <label style="font-size:12px;color:var(--muted);">Firebase Realtime Database URL</label>
+        <input id="sFb" class="input" placeholder="https://ebrarrr-d00e5-default-rtdb.firebaseio.com" />
+        <label style="font-size:12px;color:var(--muted);">Oda Kodu</label>
+        <input id="sRoom" class="input" />
+        <label style="font-size:12px;color:var(--muted);">Başlangıç Tarihi</label>
+        <input id="sDate" type="datetime-local" class="input" />
+        <button type="button" class="btn" onclick="saveSettings()">Kaydet & Bağlan</button>
+        <button type="button" class="btn2" onclick="copyShare()">Ebrar Linkini Kopyala</button>
+      </div>
+      <div class="card">
+        <div class="title"><span>Tema</span></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          <button type="button" class="btn2" onclick="setTheme('rose')">Gül</button>
+          <button type="button" class="btn2" onclick="setTheme('starry')">Mor</button>
+          <button type="button" class="btn2" onclick="setTheme('emerald')">Yeşil</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav" id="navBar">
+      <button type="button" data-p="home" class="active">❤️<span>Ana</span></button>
+      <button type="button" data-p="map">🗺️<span>Harita</span></button>
+      <button type="button" data-p="photos">📸<span>Anı</span></button>
+      <button type="button" data-p="pet">🐾<span>Şila</span></button>
+      <button type="button" data-p="settings">⚙️<span>Ayarlar</span></button>
+    </nav>
+  </div>
+
+  <script>
+    const DEF = {
+      startDate: '2026-12-21T00:00',
+      kaanLove: 0, ebrarLove: 0,
+      kaanLoc: null, ebrarLoc: null,
+      pet: { name: 'Şila', xp: 0, hunger: 80, happy: 80 },
+      photos: [], notes: [], theme: 'rose'
+    };
+    let role = localStorage.getItem('ke_role') || 'kaan';
+    let room = localStorage.getItem('ke_room') || 'kaan-ebrar-9482';
+    let fbUrl = (localStorage.getItem('ke_fb') || 'https://ebrarrr-d00e5-default-rtdb.firebaseio.com').replace(/\/+$/, '');
+    let state = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ke_state') || '{}'));
+    let draftImg = null, dbRef = null, map = null, mK = null, mE = null, line = null, sending = false;
+
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('u') === 'kaan' || qs.get('u') === 'ebrar') { role = qs.get('u'); localStorage.setItem('ke_role', role); }
+    if (qs.get('room')) { room = qs.get('room'); localStorage.setItem('ke_room', room); }
+    if (qs.get('fb')) { fbUrl = qs.get('fb').replace(/\/+$/, ''); localStorage.setItem('ke_fb', fbUrl); }
+
+    function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2000); }
+
+    function go(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('#navBar button').forEach(b => b.classList.toggle('active', b.dataset.p === tab));
+      const el = document.getElementById('p-' + tab);
+      if (el) el.classList.add('active');
+      if (tab === 'map') {
+        initMap();
+        setTimeout(() => { if (map) { map.invalidateSize(); fitMap(); } }, 120);
+      }
+    }
+    document.getElementById('navBar').addEventListener('click', e => {
+      const b = e.target.closest('button[data-p]');
+      if (b) go(b.dataset.p);
+    });
+
+    function setRole(r) {
+      role = r; localStorage.setItem('ke_role', r);
+      document.getElementById('rKaan').className = 'role-btn' + (r === 'kaan' ? ' on-kaan' : '');
+      document.getElementById('rEbrar').className = 'role-btn' + (r === 'ebrar' ? ' on-ebrar' : '');
+      toast(r === 'kaan' ? 'Kaan seçildi' : 'Ebrar seçildi');
+    }
+
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      state.theme = t; saveLocal();
+    }
+
+    function saveLocal() { localStorage.setItem('ke_state', JSON.stringify(state)); }
+
+    async function connectDb() {
+      if (dbRef) { try { dbRef.off(); } catch {} dbRef = null; }
+      if (!fbUrl.startsWith('https://')) { document.getElementById('syncStatus').textContent = 'URL yok'; return; }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp({ databaseURL: fbUrl });
+        else if (firebase.app().options.databaseURL !== fbUrl) {
+          await firebase.app().delete();
+          firebase.initializeApp({ databaseURL: fbUrl });
+        }
+        const safeRoom = room.replace(/[^a-zA-Z0-9_-]/g, '_');
+        dbRef = firebase.database().ref('ke_rooms/' + safeRoom);
+        dbRef.on('value', snap => {
+          document.getElementById('dot').style.background = '#22c55e';
+          document.getElementById('syncStatus').textContent = 'Canlı 🟢';
+          const v = snap.val();
+          if (v && !sending) {
+            state = Object.assign({}, DEF, v, {
+              kaanLove: Math.max(state.kaanLove || 0, v.kaanLove || 0),
+              ebrarLove: Math.max(state.ebrarLove || 0, v.ebrarLove || 0),
+              pet: Object.assign({}, DEF.pet, v.pet || {}),
+              photos: Array.isArray(v.photos) ? v.photos : [],
+              notes: Array.isArray(v.notes) ? v.notes : []
+            });
+            saveLocal();
+            setTheme(state.theme || 'rose');
+            render();
+          }
+        }, err => {
+          document.getElementById('dot').style.background = '#ef4444';
+          document.getElementById('syncStatus').textContent = 'Kural/Hata';
+        });
+      } catch {
+        document.getElementById('syncStatus').textContent = 'Bağlanamadı';
+      }
+    }
+
+    async function pushDb() {
+      saveLocal();
+      if (!dbRef) return;
+      sending = true;
+      try { await dbRef.set(state); } catch (e) { toast('Yazma hatası: ' + e.message); }
+      setTimeout(() => { sending = false; }, 350);
+    }
+
+    async function forcePull() {
+      if (!dbRef) return toast('Önce ayarlardan Firebase bağla');
+      const s = await dbRef.get();
+      if (s.exists()) { state = Object.assign({}, DEF, s.val()); saveLocal(); render(); toast('Eşitlendi ✅'); }
+    }
+
+    async function sendHeart() {
+      if (role === 'ebrar') state.ebrarLove = (state.ebrarLove || 0) + 1;
+      else state.kaanLove = (state.kaanLove || 0) + 1;
+      render();
+      await pushDb();
+    }
+
+    async function sendNote(preset) {
+      const inp = document.getElementById('nInp');
+      const txt = (preset || inp.value || '').trim();
+      if (!txt) return;
+      if (!preset) inp.value = '';
+      state.notes = [{ by: role, txt, t: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) }, ...(state.notes || [])].slice(0, 30);
+      render();
+      await pushDb();
+      toast('Gönderildi');
+    }
+
+    function pickPhoto(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const c = document.createElement('canvas');
+          const m = 420; let w = im.width, h = im.height;
+          if (w > h) { h = Math.round(h * m / w); w = m; } else { w = Math.round(w * m / h); h = m; }
+          c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+          draftImg = c.toDataURL('image/jpeg', 0.6);
+          toast('Fotoğraf hazır');
+        };
+        im.src = r.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function addPhoto() {
+      if (!draftImg) return toast('Fotoğraf seç');
+      const cap = document.getElementById('pCap').value.trim() || 'Anı ❤️';
+      state.photos = [{ by: role, cap, img: draftImg }, ...(state.photos || [])].slice(0, 8);
+      draftImg = null; document.getElementById('pCap').value = '';
+      render();
+      await pushDb();
+      toast('Kaydedildi');
+    }
+
+    async function feedPet(k) {
+      state.pet.xp = (state.pet.xp || 0) + 10;
+      state.pet[k] = Math.min(100, (state.pet[k] || 70) + 15);
+      render();
+      await pushDb();
+    }
+
+    function initMap() {
+      if (map || typeof L === 'undefined') return;
+      map = L.map('map', { zoomControl: false }).setView([41.045, 28.915], 12);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
+      drawPins();
+    }
+
+    function drawPins() {
+      if (!map) return;
+      const k = state.kaanLoc, e = state.ebrarLoc;
+      if (k?.lat) {
+        const ic = L.divIcon({ className: '', html: `<div class="pin kaan">👦🏻 Kaan ${k.t || ''}</div>` });
+        if (!mK) mK = L.marker([k.lat, k.lon], { icon: ic }).addTo(map); else { mK.setLatLng([k.lat, k.lon]); mK.setIcon(ic); }
+      }
+      if (e?.lat) {
+        const ic = L.divIcon({ className: '', html: `<div class="pin ebrar">👧🏻 Ebrar ${e.t || ''}</div>` });
+        if (!mE) mE = L.marker([e.lat, e.lon], { icon: ic }).addTo(map); else { mE.setLatLng([e.lat, e.lon]); mE.setIcon(ic); }
+      }
+      if (k?.lat && e?.lat) {
+        const pts = [[k.lat, k.lon], [e.lat, e.lon]];
+        if (!line) line = L.polyline(pts, { color: '#ff3e71', dashArray: '6,8' }).addTo(map); else line.setLatLngs(pts);
+      }
+    }
+
+    function fitMap() {
+      if (!map) return;
+      const pts = [];
+      if (state.kaanLoc?.lat) pts.push([state.kaanLoc.lat, state.kaanLoc.lon]);
+      if (state.ebrarLoc?.lat) pts.push([state.ebrarLoc.lat, state.ebrarLoc.lon]);
+      if (pts.length === 2) map.fitBounds(pts, { padding: [45, 45], maxZoom: 15 });
+      else if (pts.length === 1) map.setView(pts[0], 15);
+    }
+
+    function updateLoc() {
+      if (!navigator.geolocation) return toast('GPS yok');
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const loc = { lat: pos.coords.latitude, lon: pos.coords.longitude, t: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) };
+        if (role === 'ebrar') state.ebrarLoc = loc; else state.kaanLoc = loc;
+        render(); drawPins(); if (map) map.setView([loc.lat, loc.lon], 15);
+        await pushDb();
+        toast('Konum güncellendi 📍');
+      }, () => toast('Konum izni ver'), { enableHighAccuracy: true });
+    }
+
+    async function saveSettings() {
+      fbUrl = document.getElementById('sFb').value.trim().replace(/\/+$/, '');
+      room = document.getElementById('sRoom').value.trim() || room;
+      const sd = document.getElementById('sDate').value;
+      if (sd) state.startDate = sd;
+      localStorage.setItem('ke_fb', fbUrl);
+      localStorage.setItem('ke_room', room);
+      await connectDb();
+      await pushDb();
+      toast('Kaydedildi ✅');
+    }
+
+    function copyShare() {
+      const base = location.href.split('?')[0].split('#')[0];
+      const u = new URLSearchParams({ u: role === 'kaan' ? 'ebrar' : 'kaan', room, fb: fbUrl });
+      const link = `${base}?${u.toString()}`;
+      navigator.clipboard?.writeText(link).catch(() => {});
+      prompt('Ebrar linki:', link);
+    }
+
+    function render() {
+      document.getElementById('kLove').textContent = state.kaanLove || 0;
+      document.getElementById('eLove').textContent = state.ebrarLove || 0;
+      const days = Math.max(0, Math.floor((Date.now() - new Date(state.startDate || DEF.startDate).getTime()) / 86400000));
+      document.getElementById('daysBadge').textContent = days + ' gün';
+      document.getElementById('petXp').textContent = (state.pet?.xp || 0) + ' XP';
+      document.getElementById('kLoc').textContent = state.kaanLoc ? `${state.kaanLoc.lat.toFixed(3)}, ${state.kaanLoc.lon.toFixed(3)} (${state.kaanLoc.t})` : 'Yok';
+      document.getElementById('eLoc').textContent = state.ebrarLoc ? `${state.ebrarLoc.lat.toFixed(3)}, ${state.ebrarLoc.lon.toFixed(3)} (${state.ebrarLoc.t})` : 'Yok';
+      if (state.kaanLoc?.lat && state.ebrarLoc?.lat) {
+        const R = 6371, dLa = (state.ebrarLoc.lat - state.kaanLoc.lat) * Math.PI / 180, dLo = (state.ebrarLoc.lon - state.kaanLoc.lon) * Math.PI / 180;
+        const a = Math.sin(dLa/2)**2 + Math.cos(state.kaanLoc.lat*Math.PI/180)*Math.cos(state.ebrarLoc.lat*Math.PI/180)*Math.sin(dLo/2)**2;
+        const km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        document.getElementById('distTxt').textContent = km < 1 ? Math.round(km*1000) + ' m' : km.toFixed(1) + ' km';
+      }
+      document.getElementById('photoList').innerHTML = (state.photos || []).map(p => `<div class="photo-item"><img src="${p.img}" /><div><strong>${p.by}</strong><div style="font-size:13px;">${p.cap}</div></div></div>`).join('') || '<div style="color:var(--muted);font-size:13px;">Fotoğraf yok</div>';
+      document.getElementById('noteList').innerHTML = (state.notes || []).map(n => `<div style="background:rgba(0,0,0,.2);padding:8px;border-radius:10px;font-size:13px;"><strong>${n.by}:</strong> ${n.txt} <span style="color:var(--muted);font-size:11px;">${n.t || ''}</span></div>`).join('');
+      document.getElementById('sFb').value = fbUrl;
+      document.getElementById('sRoom').value = room;
+      document.getElementById('sDate').value = state.startDate || DEF.startDate;
+      drawPins();
+    }
+
+    setRole(role);
+    setTheme(state.theme || 'rose');
+    render();
+    connectDb();
+  </script>
+</body>
+</html>
