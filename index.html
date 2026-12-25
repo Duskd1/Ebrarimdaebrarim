@@ -3035,6 +3035,85 @@
       connectLiveRoom();
     })();
   </script>
+// patch.js — Kaan & Ebrar senkron yaması
+(function () {
+  const ROOM = localStorage.getItem('ke_app_room_v4') || 'kaan-ebrar-bizim-dunyamiz-9482';
+  const ROLE = localStorage.getItem('ke_app_role_v4') || 'kaan';
+  const KEY = 'ke_app_state_v4';
+  const URL_BASE = `https://ntfy.sh/${encodeURIComponent(ROOM)}`;
+
+  function readLocal() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
+  }
+
+  function writeLocal(next) {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  }
+
+  // Son 24 saatteki mesajları çek ve en güncel updatedAt'ı al
+  async function pullLatest() {
+    try {
+      const r = await fetch(`${URL_BASE}/json?poll=1&since=24h`, { cache: 'no-store' });
+      if (!r.ok) return;
+      const lines = (await r.text()).trim().split('\n').filter(Boolean);
+      let newest = null;
+
+      for (const line of lines) {
+        try {
+          const outer = JSON.parse(line);
+          const payload = JSON.parse(outer.message || '{}');
+          const st = payload.state || payload;
+          if (st && typeof st.updatedAt === 'number') {
+            if (!newest || st.updatedAt > newest.updatedAt) newest = st;
+          }
+        } catch {}
+      }
+
+      if (!newest) return;
+      const local = readLocal();
+      if ((newest.updatedAt || 0) > (local.updatedAt || 0)) {
+        const merged = {
+          ...local,
+          ...newest,
+          // Tarih gibi bilinçli düşürülen alanlarda Math.max kullanma
+          startDate: newest.startDate || local.startDate,
+          kaanLove: Math.max(local.kaanLove || 0, newest.kaanLove || 0),
+          ebrarLove: Math.max(local.ebrarLove || 0, newest.ebrarLove || 0),
+          pet: { ...(local.pet || {}), ...(newest.pet || {}) }
+        };
+        writeLocal(merged);
+        if (typeof window.renderAll === 'function') {
+          window.state = merged;
+          window.renderAll();
+          if (typeof window.updateTimers === 'function') window.updateTimers();
+        }
+      }
+    } catch {}
+  }
+
+  // Her 6 saniyede bir arka planda kontrol (SSE VPN'de düşerse yedek)
+  pullLatest();
+  setInterval(pullLatest, 6000);
+
+  // Manuel "Şimdi Eşitle" butonu ekle (sağ alt/üst uğraştırmadan)
+  window.addEventListener('DOMContentLoaded', () => {
+    const header = document.querySelector('.header-right');
+    if (!header || document.getElementById('sync-patch-btn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'sync-patch-btn';
+    btn.type = 'button';
+    btn.className = 'mini-icon-btn';
+    btn.title = 'Şimdi Eşitle';
+    btn.textContent = '🔄';
+    btn.onclick = async () => {
+      btn.textContent = '⏳';
+      await pullLatest();
+      btn.textContent = '🔄';
+      if (typeof window.showToast === 'function') window.showToast(`Eşitlendi (${ROLE}) 🔄`);
+    };
+    header.prepend(btn);
+  });
+})();  
 </body>
  <script>
 (function(){
