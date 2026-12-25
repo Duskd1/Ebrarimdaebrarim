@@ -3036,4 +3036,13 @@
     })();
   </script>
 </body>
+ <script>
+(function(){
+  const m={name:"Kaan & Ebrar",short_name:"Kaan & Ebrar",start_url:"./",display:"standalone",background_color:"#0a030c",theme_color:"#ff3e71",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23ff3e71'/%3E%3Ctext x='50%25' y='62%25' dominant-baseline='middle' text-anchor='middle' font-size='70'%3E%E2%9D%A4%3C/text%3E%3C/svg%3E",sizes:"128x128",type:"image/svg+xml"}]};
+  const l=document.getElementById("pwa-manifest")||document.createElement("link");
+  l.rel="manifest";l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
+  if(!l.parentNode)document.head.appendChild(l);
+  if("serviceWorker"in navigator){const sw="self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));";navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:"text/javascript"}))).catch(()=>{});}
+})();
+</script> 
 </html>
