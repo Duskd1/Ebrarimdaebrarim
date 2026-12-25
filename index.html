@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="rose">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140618" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kaan & Ebrar" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Kaan & Ebrar ❤️ - Bizim Dünyamız</title>
+
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon.svg" />
+  <link id="pwa-manifest" rel="manifest" href="./manifest.json" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet Harita (Snapchat Tarzı Canlı Harita) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Firebase Compat SDK (Gerçek Zamanlı Bulut Senkronizasyon) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+  <style>
+    :root,
+    [data-theme="rose"] {
+      --bg-top: #2c0b24;
+      --bg-mid: #170618;
+      --bg-deep: #0a030c;
+      --card-bg: rgba(38, 12, 36, 0.76);
+      --card-border: rgba(255, 117, 151, 0.30);
+      --accent: #ff3e71;
+      --accent-soft: #ff85a2;
+      --gold: #ffd166;
+      --text-main: #fff5f8;
+      --text-muted: #d8b8c6;
+      --nav-bg: rgba(16, 5, 18, 0.95);
+    }
+
+    [data-theme="starry"] {
+      --bg-top: #18163e;
+      --bg-mid: #0d0c24;
+      --bg-deep: #050510;
+      --card-bg: rgba(25, 22, 60, 0.76);
+      --card-border: rgba(167, 139, 250, 0.34);
+      --accent: #8b5cf6;
+      --accent-soft: #c4b5fd;
+      --gold: #fde047;
+      --text-main: #f5f3ff;
+      --text-muted: #c4b5fd;
+      --nav-bg: rgba(10, 9, 28, 0.95);
+    }
+
+    [data-theme="sakura"] {
+      --bg-top: #4c1535;
+      --bg-mid: #2a0a1d;
+      --bg-deep: #15040e;
+      --card-bg: rgba(66, 20, 46, 0.72);
+      --card-border: rgba(251, 182, 206, 0.36);
+      --accent: #f472b6;
+      --accent-soft: #fbcfe8;
+      --gold: #fef08a;
+      --text-main: #fff1f5;
+      --text-muted: #f3c6d8;
+      --nav-bg: rgba(28, 7, 20, 0.95);
+    }
+
+    [data-theme="emerald"] {
+      --bg-top: #092c24;
+      --bg-mid: #051914;
+      --bg-deep: #020c09;
+      --card-bg: rgba(12, 42, 34, 0.76);
+      --card-border: rgba(52, 211, 153, 0.32);
+      --accent: #10b981;
+      --accent-soft: #6ee7b7;
+      --gold: #fbbf24;
+      --text-main: #ecfdf5;
+      --text-muted: #a7f3d0;
+      --nav-bg: rgba(4, 18, 14, 0.95);
+    }
+
+    [data-theme="minimal"] {
+      --bg-top: #f8fafc;
+      --bg-mid: #f1f5f9;
+      --bg-deep: #e2e8f0;
+      --card-bg: rgba(255, 255, 255, 0.90);
+      --card-border: rgba(225, 29, 72, 0.24);
+      --accent: #e11d48;
+      --accent-soft: #fb7185;
+      --gold: #d97706;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+
+    :root {
+      --blue-kaan: #0284c7;
+      --pink-ebrar: #e11d48;
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+      --custom-bg-image: none;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-deep);
+      background-image: var(--custom-bg-image), radial-gradient(circle at top center, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 65; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: rgba(0, 0, 0, 0.14);
+      box-shadow: 0 0 75px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Üst Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 10px 13px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .header-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .brand { display: flex; align-items: center; gap: 6px; }
+
+    .sync-status-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #f59e0b; box-shadow: 0 0 8px #f59e0b;
+      transition: all 0.3s ease;
+    }
+    .sync-status-dot.connected { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .sync-status-dot.offline { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    .brand-title { font-family: 'Playfair Display', serif; font-size: 1.06rem; font-weight: 700; color: var(--text-main); }
+
+    .streak-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--gold); padding: 3px 8px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 800;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 5px; }
+
+    .mini-icon-btn {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(128, 128, 128, 0.15);
+      border: 1px solid var(--card-border);
+      color: var(--text-main); font-size: 0.84rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .mini-icon-btn.active { background: var(--accent); color: #fff; }
+
+    .role-switch {
+      display: flex; background: rgba(128, 128, 128, 0.14);
+      border: 1px solid var(--card-border); border-radius: 999px; padding: 2px;
+    }
+
+    .role-pill {
+      border: none; background: transparent; color: var(--text-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer;
+    }
+    .role-pill.active-kaan { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; }
+    .role-pill.active-ebrar { background: linear-gradient(135deg, #db2777, #ff6b9d); color: #fff; }
+
+    .mascot-banner {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 13px; padding: 6px 10px;
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .mascot-avatar { font-size: 1.3rem; flex-shrink: 0; }
+    .mascot-msg { font-size: 0.72rem; line-height: 1.3; color: var(--text-main); flex: 1; }
+
+    /* Ana Alan */
+    .content-area {
+      flex: 1;
+      padding: 12px 12px calc(92px + var(--safe-bottom));
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .tab-page { display: none; flex-direction: column; gap: 12px; animation: fadeSlide 0.2s ease; }
+    .tab-page.active { display: flex; }
+
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px; padding: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+    }
+
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+    .card-title { font-size: 0.88rem; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+
+    .badge-mini {
+      font-size: 0.67rem; padding: 3px 9px; border-radius: 999px;
+      background: rgba(128, 128, 128, 0.16); border: 1px solid var(--card-border);
+      color: var(--text-main); font-weight: 700; white-space: nowrap;
+    }
+
+    /* Canlı Widget */
+    .couple-widget {
+      background: linear-gradient(145deg, var(--card-bg), rgba(255, 62, 113, 0.14));
+      border: 1.5px solid var(--card-border); border-radius: 24px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .widget-top-bar { display: flex; justify-content: space-between; align-items: center; }
+    .widget-pill-tag { font-size: 0.67rem; font-weight: 800; letter-spacing: 0.5px; color: var(--accent); }
+    .widget-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    .w-tile {
+      background: rgba(0, 0, 0, 0.2); border: 1px solid var(--card-border);
+      border-radius: 17px; padding: 10px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+    }
+    [data-theme="minimal"] .w-tile { background: rgba(15, 23, 42, 0.04); }
+    .w-tile-lbl { font-size: 0.67rem; color: var(--text-muted); font-weight: 600; }
+    .w-tile-val { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--text-main); }
+    .w-tile-sub { font-size: 0.66rem; color: var(--accent-soft); font-weight: 600; }
+
+    .w-heart-mini-btn {
+      background: linear-gradient(135deg, var(--accent), #be185d);
+      color: #fff; border: none; border-radius: 11px; padding: 7px 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.74rem; font-weight: 800;
+      cursor: pointer; margin-top: 2px;
+    }
+    .w-heart-mini-btn:active { transform: scale(0.95); }
+
+    .w-bottom-strip {
+      display: grid; grid-template-columns: 52px 1fr auto; gap: 9px; align-items: center;
+      background: rgba(0, 0, 0, 0.2); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 8px 10px;
+    }
+    .w-photo-thumb {
+      width: 52px; height: 52px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--card-border);
+      display: flex; align-items: center; justify-content: center; font-size: 1.35rem; overflow: hidden; cursor: pointer;
+    }
+    .w-photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Sayaç & Büyük Kalp */
+    .timer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .t-cell { background: rgba(0, 0, 0, 0.2); border: 1px solid var(--card-border); border-radius: 13px; padding: 8px 4px; text-align: center; }
+    .t-val { display: block; font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; }
+    .t-lbl { display: block; font-size: 0.62rem; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; }
+
+    .love-hero { text-align: center; padding: 16px 14px; }
+    .heart-btn-main {
+      width: 108px; height: 108px; border-radius: 50%; border: none;
+      background: radial-gradient(circle at 35% 30%, var(--accent-soft), var(--accent) 75%, #660d28 100%);
+      box-shadow: 0 0 34px rgba(255, 62, 113, 0.45), inset 0 4px 12px rgba(255, 255, 255, 0.35);
+      color: #fff; font-size: 2.8rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin: 4px auto 9px; animation: pulseHeart 1.8s infinite ease-in-out;
+    }
+    .heart-btn-main:active { transform: scale(0.86) !important; animation: none; }
+    @keyframes pulseHeart { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.08); } 40% { transform: scale(1); } }
+
+    .love-big-num { font-family: 'Playfair Display', serif; font-size: 2.25rem; font-weight: 700; margin: 2px 0 11px; }
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .split-box { background: rgba(0, 0, 0, 0.2); border: 1px solid var(--card-border); border-radius: 13px; padding: 8px; }
+    .split-box span { display: block; font-size: 0.69rem; color: var(--text-muted); }
+    .split-box strong { font-size: 1.06rem; font-weight: 800; }
+
+    /* Duygu Dürtmesi */
+    .signal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .signal-btn {
+      background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border);
+      color: var(--text-main); padding: 10px 8px; border-radius: 13px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.75rem; font-weight: 600;
+      cursor: pointer; text-align: center;
+    }
+    .signal-btn:active { background: var(--accent); color: #fff; transform: scale(0.96); }
+
+    /* SNAPCHAT TARZI CANLI HARİTA */
+    .snap-map-wrap {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid var(--card-border);
+      margin-bottom: 10px;
+      background: #0f172a;
+      z-index: 1;
+    }
+    #couple-leaflet-map { width: 100%; height: 100%; z-index: 1; }
+
+    .map-overlay-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .map-chip-btn {
+      background: rgba(15, 10, 25, 0.88);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .snap-marker-bubble {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -100%);
+    }
+    .snap-avatar-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+      border: 3px solid #fff;
+      position: relative;
+    }
+    .snap-avatar-ring.kaan { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+    .snap-avatar-ring.ebrar { background: linear-gradient(135deg, #db2777, #ff6b9d); }
+    .snap-pulse-ring {
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      animation: snapPulse 2s infinite;
+    }
+    @keyframes snapPulse {
+      0% { transform: scale(0.88); opacity: 0.9; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+    .snap-tag-pill {
+      margin-top: 3px;
+      background: rgba(15, 10, 25, 0.92);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    /* Fotoğraf & Film Şeridi */
+    .photo-capture-box {
+      border: 1.5px dashed var(--card-border); border-radius: 17px; padding: 13px;
+      text-align: center; background: rgba(0, 0, 0, 0.14);
+    }
+    .camera-btns-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .cam-label-btn {
+      background: linear-gradient(135deg, var(--accent), #be185d);
+      color: #fff; padding: 10px 8px; border-radius: 13px; font-size: 0.77rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .cam-label-btn.alt { background: rgba(128, 128, 128, 0.16); border: 1px solid var(--card-border); color: var(--text-main); }
+    .preview-draft-wrap { display: none; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .preview-draft-wrap.show { display: flex; }
+    .preview-draft-img { width: 100%; max-height: 210px; object-fit: cover; border-radius: 13px; }
+
+    .filmstrip-cabinet { background: #111115; border-radius: 18px; padding: 10px 0; border: 1px solid rgba(255, 255, 255, 0.15); overflow: hidden; }
+    .film-holes {
+      height: 11px;
+      background-image: repeating-linear-gradient(90deg, transparent 0px, transparent 8px, rgba(255, 255, 255, 0.82) 8px, rgba(255, 255, 255, 0.82) 20px, transparent 20px, transparent 28px);
+      opacity: 0.65;
+    }
+    .filmstrip-track { display: flex; gap: 11px; overflow-x: auto; padding: 11px 13px; scrollbar-width: none; }
+    .filmstrip-track::-webkit-scrollbar { display: none; }
+    .film-frame { flex: 0 0 175px; background: #fff; color: #18181b; border-radius: 8px; padding: 7px 7px 9px; cursor: pointer; }
+    .film-frame img { width: 100%; height: 135px; object-fit: cover; border-radius: 4px; display: block; }
+    .film-caption { font-size: 0.71rem; font-weight: 700; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .film-meta { font-size: 0.62rem; color: #52525b; display: flex; justify-content: space-between; margin-top: 2px; }
+
+    /* Şila (Evcil Hayvan) */
+    .pet-species-row { display: flex; gap: 6px; justify-content: center; margin-bottom: 9px; flex-wrap: wrap; }
+    .species-chip {
+      background: rgba(128, 128, 128, 0.14); border: 1px solid var(--card-border);
+      color: var(--text-muted); padding: 5px 10px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; cursor: pointer;
+    }
+    .species-chip.active { background: var(--accent); color: #fff; }
+    .pet-arena {
+      position: relative; height: 160px; border-radius: 18px;
+      background: radial-gradient(circle at center 65%, rgba(255, 133, 162, 0.18) 0%, rgba(0, 0, 0, 0.2) 75%);
+      border: 1px solid var(--card-border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 10px; cursor: pointer;
+    }
+    .pet-svg-wrap { width: 115px; height: 115px; animation: petBreathe 2.6s infinite ease-in-out; }
+    @keyframes petBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04) translateY(-4px); } }
+    .xp-track { width: 100%; height: 8px; background: rgba(128, 128, 128, 0.22); border-radius: 999px; overflow: hidden; margin: 5px 0 10px; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); border-radius: 999px; }
+    .pet-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat-pill { background: rgba(0, 0, 0, 0.18); border: 1px solid var(--card-border); border-radius: 12px; padding: 7px 5px; text-align: center; }
+    .stat-pill span { display: block; font-size: 0.66rem; color: var(--text-muted); }
+    .stat-pill strong { font-size: 0.86rem; }
+    .pet-actions-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px; }
+    .pet-act-btn {
+      background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border); color: var(--text-main);
+      border-radius: 13px; padding: 8px 4px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+
+    /* Ayarlar & Formlar */
+    .text-input, .textarea-input {
+      width: 100%; background: rgba(128, 128, 128, 0.13); border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 10px 12px; color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.84rem; outline: none;
+    }
+    .textarea-input { resize: none; min-height: 60px; }
+
+    .primary-btn {
+      width: 100%; background: linear-gradient(135deg, var(--accent), #be185d);
+      border: none; color: #fff; padding: 11px; border-radius: 13px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    }
+    .secondary-btn {
+      width: 100%; background: rgba(128, 128, 128, 0.16); border: 1px solid var(--card-border);
+      color: var(--text-main); padding: 10px; border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .tiny-btn {
+      background: rgba(128, 128, 128, 0.16); border: 1px solid var(--card-border); color: var(--text-main);
+      padding: 4px 9px; border-radius: 999px; font-size: 0.69rem; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .mood-tag {
+      background: rgba(128, 128, 128, 0.14); border: 1px solid var(--card-border); color: var(--text-muted);
+      padding: 5px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .mood-tag.selected { background: var(--accent); color: #fff; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .theme-option {
+      background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border); border-radius: 13px;
+      padding: 9px 10px; color: var(--text-main); font-size: 0.77rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .theme-option.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .swatch { width: 17px; height: 17px; border-radius: 50%; flex-shrink: 0; }
+
+    .setting-row-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(0, 0, 0, 0.18); border: 1px solid var(--card-border);
+      border-radius: 13px; padding: 10px 12px; font-size: 0.8rem; font-weight: 600;
+    }
+    .setting-row-toggle input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--accent); }
+
+    .conn-box {
+      border-radius: 14px; padding: 11px 12px; font-size: 0.77rem; line-height: 1.45;
+      background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .conn-box.warn {
+      background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    /* Alt Navigasyon */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; background: var(--nav-bg);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--card-border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + var(--safe-bottom)); z-index: 45;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 5px 2px; border-radius: 11px; cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.12rem; }
+    .nav-btn .lbl { font-size: 0.62rem; font-weight: 700; }
+    .nav-btn.active { color: var(--accent); background: rgba(128, 128, 128, 0.12); }
+
+    /* Modallar & Toast */
+    .overlay-modal {
+      position: fixed; inset: 0; background: rgba(6, 2, 10, 0.88);
+      backdrop-filter: blur(14px); z-index: 100; display: none;
+      align-items: center; justify-content: center; padding: 18px;
+    }
+    .overlay-modal.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 375px; background: var(--bg-mid); color: var(--text-main);
+      border: 1px solid var(--accent); border-radius: 24px; padding: 22px 18px; text-align: center;
+    }
+    .toast {
+      position: fixed; top: 94px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #fff; padding: 8px 16px; border-radius: 999px;
+      font-size: 0.77rem; font-weight: 700; z-index: 95; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <canvas id="fx-canvas"></canvas>
+  <div id="toast" class="toast">Bildirim</div>
+
+  <!-- İLK AÇILIŞ PROFİL SEÇİMİ -->
+  <div id="onboarding-modal" class="overlay-modal">
+    <div class="modal-box">
+      <div style="font-size: 2.5rem; margin-bottom: 6px;">💑✨</div>
+      <h2 style="font-family: 'Playfair Display', serif; font-size: 1.45rem; margin-bottom: 6px;">Kaan & Ebrar</h2>
+      <p style="font-size: 0.79rem; color: var(--text-muted); margin-bottom: 13px;">
+        Kim olarak giriş yapıyorsun? Seçimini yap, canlı konum ve bildirimleri açalım:
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 13px;">
+        <button type="button" id="ob-kaan" class="secondary-btn" onclick="selectOnboardingRole('kaan')">💙 Ben Kaan</button>
+        <button type="button" id="ob-ebrar" class="secondary-btn" onclick="selectOnboardingRole('ebrar')">🩷 Ben Ebrar</button>
+      </div>
+      <button type="button" class="primary-btn" onclick="completeOnboarding()">Başlat & İzinleri Aç ❤️
+      </button>
+    </div>
+  </div>
+
+  <!-- GELEN DUYGU DÜRTMESİ EKRANI -->
+  <div id="incoming-signal-modal" class="overlay-modal">
+    <div class="modal-box">
+      <div style="font-size: 3.6rem; margin-bottom: 6px;" id="inc-emoji">❤️</div>
+      <div style="font-size: 0.74rem; color: var(--accent); font-weight: 800;" id="inc-from">Ebrar'dan Mesaj</div>
+      <h2 style="font-family: 'Playfair Display', serif; font-size: 1.38rem; margin: 8px 0;" id="inc-text">Seni çok özledim</h2>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 13px;" id="inc-time">Az önce</p>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button type="button" class="primary-btn" onclick="replyToSignal('Ben de seni çok özledim ❤️')">Ben de seni çok özledim ❤️</button>
+        <button type="button" class="secondary-btn" onclick="replyToSignal('Kalbim seninle güzelim 💖')">Kalbim seninle güzelim 💖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ŞİLA İSİM MODALI -->
+  <div id="pet-rename-modal" class="overlay-modal">
+    <div class="modal-box">
+      <h3 style="font-family: 'Playfair Display', serif; font-size: 1.25rem; margin-bottom: 8px;">Evcil Hayvanımızın Adı 🐾</h3>
+      <input type="text" id="rename-pet-input" class="text-input" placeholder="Örn: Şila" maxlength="18" style="margin-bottom: 11px; text-align: center; font-weight: 700;" />
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button type="button" class="secondary-btn" onclick="document.getElementById('pet-rename-modal').classList.remove('show')">Vazgeç</button>
+        <button type="button" class="primary-btn" onclick="confirmRenamePet()">Kaydet ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOTOĞRAF GÖRÜNTÜLEYİCİ -->
+  <div id="photo-viewer-modal" class="overlay-modal" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="modal-box" style="max-width: 410px; padding: 14px;">
+      <img id="viewer-img" src="" alt="Anı" style="width: 100%; max-height: 62vh; object-fit: contain; border-radius: 13px; background: #000;" />
+      <div id="viewer-caption" style="font-weight: 700; font-size: 0.9rem; margin-top: 9px;"></div>
+      <div id="viewer-meta" style="font-size: 0.73rem; color: var(--text-muted); margin: 4px 0 11px;"></div>
+      <button type="button" class="secondary-btn" onclick="document.getElementById('photo-viewer-modal').classList.remove('show')">Kapat</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand">
+          <span class="sync-status-dot" id="sync-dot" title="Senkronizasyon Durumu"></span>
+          <span class="brand-title">Kaan & Ebrar</span>
+          <span class="streak-pill" id="streak-badge">🔥 1 Gün</span>
+        </div>
+
+        <div class="header-right">
+          <button type="button" class="mini-icon-btn" onclick="manualForceSync()" title="Şimdi Eşitle">🔄</button>
+          <button type="button" class="mini-icon-btn" onclick="sharePartnerInvite('ebrar')" title="Ebrar Davet Linki">🩷</button>
+          <button type="button" id="music-btn" class="mini-icon-btn" onclick="togglePiano()" title="Melodi">🎵</button>
+          <div class="role-switch">
+            <button type="button" id="pill-kaan" class="role-pill" onclick="switchRole('kaan')">Kaan</button>
+            <button type="button" id="pill-ebrar" class="role-pill" onclick="switchRole('ebrar')">Ebrar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mascot-banner" onclick="cycleDailyReminder(false)">
+        <div class="mascot-avatar" id="mascot-emoji">🐾</div>
+        <div class="mascot-msg" id="mascot-text">
+          <strong>Şila hatırlatıyor:</strong> Birbirinize kalp atmayı unutmayın! ❤️
+        </div>
+      </div>
+    </header>
+
+    <main class="content-area">
+
+      <!-- SEKME 1: ANA SAYFA -->
+      <section id="tab-home" class="tab-page active">
+        <div class="couple-widget">
+          <div class="widget-top-bar">
+            <span class="widget-pill-tag" id="sync-mode-badge">⚡ BULUT SENKRONİZASYON</span>
+            <button type="button" class="tiny-btn" onclick="sendSamimiSignal('Seni çok özledim ❤️', '❤️')">Seni Özledim 💌</button>
+          </div>
+
+          <div class="widget-grid-2">
+            <div class="w-tile">
+              <span class="w-tile-lbl">⏳ Birlikteliğimiz</span>
+              <span class="w-tile-val" id="w-days-val">4 Gün</span>
+              <span class="w-tile-sub" id="w-next-anniv">Yıldönümüne 361 gün</span>
+            </div>
+
+            <div class="w-tile">
+              <span class="w-tile-lbl">💖 Seni Seviyorum</span>
+              <span class="w-tile-val" id="w-love-val">2</span>
+              <button type="button" class="w-heart-mini-btn" onclick="incrementLove(event)">Kalp At +1 ❤️</button>
+            </div>
+          </div>
+
+          <div class="w-bottom-strip">
+            <div class="w-photo-thumb" id="w-last-photo-thumb" onclick="switchTab('photos')">📸</div>
+            <div style="min-width: 0;">
+              <div style="font-size: 0.76rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="w-pet-status">
+                🐾 Şila • Mutlu (%90)
+              </div>
+              <div style="font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="w-dist-status">
+                📍 Haritayı görmek için Konum sekmesine dokun
+              </div>
+            </div>
+            <button type="button" class="tiny-btn" onclick="switchTab('social')">Harita 🗺️</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">⏳ Tanışalı Kaç Gün Oldu?</span>
+            <span class="badge-mini" id="badge-start-date">21 Ara 2026</span>
+          </div>
+          <div class="timer-grid">
+            <div class="t-cell"><span class="t-val" id="t-days">4</span><span class="t-lbl">Gün</span></div>
+            <div class="t-cell"><span class="t-val" id="t-hours">00</span><span class="t-lbl">Saat</span></div>
+            <div class="t-cell"><span class="t-val" id="t-mins">00</span><span class="t-lbl">Dakika</span></div>
+            <div class="t-cell"><span class="t-val" id="t-secs">00</span><span class="t-lbl">Saniye</span></div>
+          </div>
+        </div>
+
+        <div class="card love-hero">
+          <div style="font-size: 0.73rem; color: var(--gold); font-weight: 800; margin-bottom: 5px;" id="love-level-tag">
+            ✨ Aşk Seviyesi 1: Tatlı Başlangıç
+          </div>
+          <button type="button" class="heart-btn-main" onclick="incrementLove(event)">❤️</button>
+          <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Seni Kaç Defa Seviyorum</div>
+          <div class="love-big-num" id="total-love-num">2</div>
+          <div class="split-grid">
+            <div class="split-box">
+              <span>Kaan'ın Sevgisi 💙</span>
+              <strong style="color: var(--blue-kaan);" id="kaan-love-num">1</strong>
+            </div>
+            <div class="split-box">
+              <span>Ebrar'ın Sevgisi 🩷</span>
+              <strong style="color: var(--pink-ebrar);" id="ebrar-love-num">1</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">💌 Anlık Duygu Dürtmesi</span>
+            <span class="badge-mini" id="active-role-label">Kaan 💙</span>
+          </div>
+          <div class="signal-grid" style="margin-bottom: 8px;">
+            <button type="button" class="signal-btn" onclick="sendSamimiSignal('Seni çok özledim ❤️', '❤️')">Seni çok özledim ❤️</button>
+            <button type="button" class="signal-btn" onclick="sendSamimiSignal('Şu an aklımdasın 💭', '💭')">Şu an aklımdasın 💭</button>
+            <button type="button" class="signal-btn" onclick="sendSamimiSignal('Sana sarılmak istiyorum 🤗', '🤗')">Sana sarılmak istiyorum 🤗</button>
+            <button type="button" class="signal-btn" onclick="sendSamimiSignal('İyi ki hayatımdasın ✨', '✨')">İyi ki hayatımdasın ✨</button>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <input type="text" id="custom-signal-input" class="text-input" placeholder="Özel bir mesaj gönder..." maxlength="90" />
+            <button type="button" class="primary-btn" style="width: auto; padding: 0 14px;" onclick="sendCustomSamimiSignal()">Gönder</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEKME 2: ANI ŞERİDİ -->
+      <section id="tab-photos" class="tab-page">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📸 Anlık Fotoğraf At</span>
+            <span class="badge-mini">Ortak Şeride Düşer</span>
+          </div>
+          <div class="photo-capture-box">
+            <div class="camera-btns-row">
+              <label class="cam-label-btn">
+                <span>📷 Kamerayla Çek</span>
+                <input type="file" accept="image/*" capture="environment" style="display: none;" onchange="handlePhotoFileSelect(event)" />
+              </label>
+              <label class="cam-label-btn alt">
+                <span>🖼️ Galeriden Seç</span>
+                <input type="file" accept="image/*" style="display: none;" onchange="handlePhotoFileSelect(event)" />
+              </label>
+            </div>
+            <div class="preview-draft-wrap" id="photo-draft-wrap">
+              <img id="photo-draft-img" class="preview-draft-img" src="" alt="Önizleme" />
+              <input type="text" id="photo-caption-input" class="text-input" placeholder="Bu ana kısa bir not ekle..." maxlength="70" />
+              <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 8px;">
+                <button type="button" class="secondary-btn" onclick="cancelDraftPhoto()">İptal</button>
+                <button type="button" class="primary-btn" onclick="saveAndSendPhoto()">Gönder & Kaydet ✨</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🎞️ Aylık Anı Şeridi</span>
+            <span class="badge-mini" id="photo-count-badge">0 Kare</span>
+          </div>
+          <div class="filmstrip-cabinet">
+            <div class="film-holes"></div>
+            <div class="filmstrip-track" id="filmstrip-track"></div>
+            <div class="film-holes"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEKME 3: ŞİLA -->
+      <section id="tab-pet" class="tab-page">
+        <div class="card" style="text-align: center;">
+          <div class="card-header">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="card-title" id="pet-header-title">🐾 Şila • Seviye 1</span>
+              <button type="button" class="tiny-btn" onclick="openRenamePetModal()">✏️</button>
+            </div>
+            <span class="badge-mini" id="pet-stage-badge">Minik Yavru</span>
+          </div>
+
+          <div class="pet-species-row" id="species-row">
+            <button type="button" class="species-chip active" data-sp="cat" onclick="changePetSpecies('cat')">🐱 Kedi</button>
+            <button type="button" class="species-chip" data-sp="dog" onclick="changePetSpecies('dog')">🐶 Köpek</button>
+            <button type="button" class="species-chip" data-sp="panda" onclick="changePetSpecies('panda')">🐼 Panda</button>
+            <button type="button" class="species-chip" data-sp="fox" onclick="changePetSpecies('fox')">🦊 Tilki</button>
+          </div>
+
+          <div class="pet-arena" onclick="petAction('pet')">
+            <div class="pet-svg-wrap" id="pet-svg-container"></div>
+            <div style="font-size: 0.74rem; color: var(--accent); margin-top: 5px; font-weight: 700;" id="pet-speech">
+              "Beni sevmek için üzerime dokun ❤️"
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted);">
+            <span id="pet-age-text">Birlikte 4. Gün</span>
+            <strong style="color: var(--gold);" id="pet-xp-text">25 / 100 XP</strong>
+          </div>
+          <div class="xp-track"><div class="xp-fill" id="pet-xp-fill" style="width: 25%;"></div></div>
+
+          <div class="pet-stats-grid">
+            <div class="stat-pill"><span>🍖 Tokluk</span><strong id="stat-hunger">85%</strong></div>
+            <div class="stat-pill"><span>💖 Mutluluk</span><strong id="stat-happy">90%</strong></div>
+            <div class="stat-pill"><span>⚡ Enerji</span><strong id="stat-energy">80%</strong></div>
+          </div>
+
+          <div class="pet-actions-grid">
+            <button type="button" class="pet-act-btn" onclick="petAction('feed')"><span style="font-size: 1.15rem;">🍓</span><span>Mama</span></button>
+            <button type="button" class="pet-act-btn" onclick="petAction('pet')"><span style="font-size: 1.15rem;">🫶</span><span>Sev</span></button>
+            <button type="button" class="pet-act-btn" onclick="petAction('play')"><span style="font-size: 1.15rem;">🧶</span><span>Oyna</span></button>
+            <button type="button" class="pet-act-btn" onclick="petAction('sleep')"><span style="font-size: 1.15rem;">🌙</span><span id="pet-sleep-btn-lbl">Uyut</span></button>
+          </div>
+
+          <div id="pet-log-list" style="display: flex; flex-direction: column; gap: 5px; max-height: 100px; overflow-y: auto; text-align: left;"></div>
+        </div>
+      </section>
+
+      <!-- SEKME 4: SNAPCHAT HARİTASI, MÜZİK & NOTLAR -->
+      <section id="tab-social" class="tab-page">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🗺️ Canlı Harita & Mesafe</span>
+            <span class="badge-mini" id="bridge-distance-text">Konum Bekleniyor</span>
+          </div>
+
+          <!-- Snapchat Tarzı Canlı Harita -->
+          <div class="snap-map-wrap">
+            <div id="couple-leaflet-map"></div>
+            <div class="map-overlay-controls">
+              <button type="button" class="map-chip-btn" onclick="focusBothOnMap()">💑 İkimizi Göster</button>
+              <button type="button" class="map-chip-btn" onclick="focusPartnerOnMap()">🎯 Eşime Odaklan</button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none;" id="place-tags">
+            <button type="button" class="mood-tag selected" onclick="selectPlaceTag('Evdeyim 🏠', this)">Evdeyim 🏠</button>
+            <button type="button" class="mood-tag" onclick="selectPlaceTag('Okuldayım 🎓', this)">Okuldayım 🎓</button>
+            <button type="button" class="mood-tag" onclick="selectPlaceTag('Dışarıdayım 🚶', this)">Dışarıdayım 🚶</button>
+            <button type="button" class="mood-tag" onclick="selectPlaceTag('Yoldayım 🚌', this)">Yoldayım 🚌</button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 7px; margin-bottom: 9px;">
+            <button type="button" class="primary-btn" onclick="requestAndSyncLocation(true)">Konumumu Güncelle 📍</button>
+            <button type="button" id="live-watch-btn" class="secondary-btn" onclick="toggleContinuousWatch()">Canlı: Açık 🟢</button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.74rem;">
+            <div style="background: rgba(0,0,0,0.18); padding: 9px; border-radius: 13px; border: 1px solid var(--card-border);">
+              <strong style="color: var(--blue-kaan); display: block;">💙 Kaan</strong>
+              <span id="kaan-loc-addr" style="display: block; margin: 3px 0;">Bekleniyor...</span>
+              <span id="kaan-loc-time" style="color: var(--text-muted); font-size: 0.67rem;">-</span>
+            </div>
+            <div style="background: rgba(0,0,0,0.18); padding: 9px; border-radius: 13px; border: 1px solid var(--card-border);">
+              <strong style="color: var(--pink-ebrar); display: block;">🩷 Ebrar</strong>
+              <span id="ebrar-loc-addr" style="display: block; margin: 3px 0;">Bekleniyor...</span>
+              <span id="ebrar-loc-time" style="color: var(--text-muted); font-size: 0.67rem;">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" style="color: #1db954;">🎧 Bizim Şarkımız</span>
+          </div>
+          <div id="pinned-sp-note" style="font-size: 0.77rem; font-weight: 600; margin-bottom: 7px;"></div>
+          <div id="pinned-sp-embed" style="border-radius: 12px; overflow: hidden; margin-bottom: 8px;"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <input type="url" id="sp-url-input" class="text-input" placeholder="Spotify şarkı linki yapıştır..." />
+            <div style="display: flex; gap: 6px;">
+              <input type="text" id="sp-note-input" class="text-input" placeholder="Şarkı notu..." maxlength="60" />
+              <button type="button" class="primary-btn" style="width: auto; padding: 0 13px; background: #1db954;" onclick="addSpotifySong()">Sabitle ⭐</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">💌 Ortak Aşk Notları</span></div>
+          <form id="note-form" style="display: flex; flex-direction: column; gap: 7px; margin-bottom: 9px;">
+            <textarea id="note-input" class="textarea-input" placeholder="Birbirinize not bırakın..." maxlength="240" required></textarea>
+            <button type="submit" class="primary-btn">Notu Gönder 💖</button>
+          </form>
+          <div id="notes-list" style="display: flex; flex-direction: column; gap: 7px;"></div>
+        </div>
+      </section>
+
+      <!-- SEKME 5: AYARLAR KONTROL MERKEZİ & TEMALAR -->
+      <section id="tab-themes" class="tab-page">
+
+        <!-- 1. Bulut Senkronizasyon & Bağlantı Kontrol Merkezi -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">☁️ Bulut Senkronizasyon & Bağlantı</span>
+            <span class="badge-mini" id="db-status-badge">Kontrol Ediliyor</span>
+          </div>
+
+          <div class="conn-box" id="conn-info-box" style="margin-bottom: 10px;">
+            Bağlantı durumu kontrol ediliyor...
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <label style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700;">
+              Firebase Realtime Database URL (Kesintisiz Bulut Senkronu İçin)
+            </label>
+            <input type="url" id="set-firebase-url" class="text-input" placeholder="https://proje-adin-default-rtdb.firebaseio.com" />
+            <p style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.35;">
+              Ücretsiz Firebase Realtime Database adresini buraya yapıştırıp kaydettiğinde kalpler, konum haritası ve notlar VPN'de bile anında sunucu üzerinden eşitlenir.
+            </p>
+
+            <label style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700;">Gizli Oda Kodu (İkinizde Aynı Olmalı)</label>
+            <input type="text" id="set-room-code" class="text-input" value="kaan-ebrar-bizim-dunyamiz-9482" />
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <button type="button" class="primary-btn" onclick="saveConnectionSettings()">Bağlantıyı Kaydet ☁️</button>
+              <button type="button" class="secondary-btn" onclick="shareConfigInviteLink()">Ayarlı Linki Ebrar'a At 📲</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. İlişki, Konum & Bildirim Ayarları -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">⚙️ İlişki & Uygulama Ayarları</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <label style="font-size: 0.74rem; color: var(--text-muted);">Tanışma / Başlangıç Tarihimiz</label>
+            <input type="datetime-local" id="set-start-date" class="text-input" />
+
+            <div class="setting-row-toggle">
+              <span>📍 Haritada Canlı Konum Takibi</span>
+              <input type="checkbox" id="opt-live-gps" checked onchange="toggleSettingPref('liveGps', this.checked)" />
+            </div>
+
+            <div class="setting-row-toggle">
+              <span>🔔 Kalp & Mesaj Bildirim Sesi / Titreşim</span>
+              <input type="checkbox" id="opt-sound-vib" checked onchange="toggleSettingPref('soundVib', this.checked)" />
+            </div>
+
+            <div class="setting-row-toggle">
+              <span>👻 Hayalet Modu (Konumumu Gizle)</span>
+              <input type="checkbox" id="opt-ghost-mode" onchange="toggleSettingPref('ghostMode', this.checked)" />
+            </div>
+
+            <button type="button" class="primary-btn" onclick="saveRelationshipSettings()">Tarihi & Tercihleri Kaydet ✨</button>
+            <button type="button" class="secondary-btn" onclick="resetLocalCacheHard()">Önbelleği Temizle & Yeniden Eşitle 🔄</button>
+          </div>
+        </div>
+
+        <!-- 3. Temalar -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🎨 Görünüm & Tema</span>
+          </div>
+          <div class="theme-grid">
+            <button type="button" class="theme-option active" data-t="rose" onclick="applyPresetTheme('rose', this)">
+              <span class="swatch" style="background: linear-gradient(135deg, #ff3e71, #2c0b24);"></span><span>Gece Gülü</span>
+            </button>
+            <button type="button" class="theme-option" data-t="starry" onclick="applyPresetTheme('starry', this)">
+              <span class="swatch" style="background: linear-gradient(135deg, #8b5cf6, #18163e);"></span><span>Yıldızlı Gece</span>
+            </button>
+            <button type="button" class="theme-option" data-t="sakura" onclick="applyPresetTheme('sakura', this)">
+              <span class="swatch" style="background: linear-gradient(135deg, #f472b6, #4c1535);"></span><span>Kiraz Çiçeği</span>
+            </button>
+            <button type="button" class="theme-option" data-t="emerald" onclick="applyPresetTheme('emerald', this)">
+              <span class="swatch" style="background: linear-gradient(135deg, #10b981, #092c24);"></span><span>Zümrüt Orman</span>
+            </button>
+            <button type="button" class="theme-option" data-t="minimal" onclick="applyPresetTheme('minimal', this)">
+              <span class="swatch" style="background: linear-gradient(135deg, #e11d48, #f8fafc);"></span><span>Minimal Beyaz</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Alt Menü -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <span class="ico">❤️</span><span class="lbl">Ana Sayfa</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="photos" onclick="switchTab('photos')">
+        <span class="ico">🎞️</span><span class="lbl">Anı Şeridi</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="pet" onclick="switchTab('pet')">
+        <span class="ico">🐾</span><span class="lbl" id="nav-pet-lbl">Şila</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="social" onclick="switchTab('social')">
+        <span class="ico">🗺️</span><span class="lbl">Harita & Müzik</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="themes" onclick="switchTab('themes')">
+        <span class="ico">⚙️</span><span class="lbl">Ayarlar</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. KALICI DEPOLAMA & TEMEL DURUM
+       ========================================================================= */
+    const LS_STATE = 'ke_v5_state';
+    const LS_ROLE = 'ke_v5_role';
+    const LS_ROOM = 'ke_v5_room';
+    const LS_FB_URL = 'ke_v5_firebase_url';
+    const LS_PREFS = 'ke_v5_prefs';
+    const LS_ONBOARDED = 'ke_v5_onboarded';
+    const LS_LAST_SIG = 'ke_v5_last_sig';
+
+    const defaultState = {
+      updatedAt: 1734739200000,
+      startDate: '2026-12-21T00:00',
+      kaanLove: 1,
+      ebrarLove: 1,
+      streak: 1,
+      lastActiveDay: new Date().toISOString().slice(0, 10),
+      kaanLoc: null,
+      ebrarLoc: null,
+      latestSignal: null,
+      latestPhotoThumb: null,
+      pet: {
+        name: 'Şila',
+        species: 'cat',
+        xp: 25,
+        hunger: 85,
+        happy: 90,
+        energy: 80,
+        sleeping: false,
+        logs: [{ text: 'Şila aramıza katıldı! 🐾', time: '21 Ara' }]
+      },
+      themeConfig: { preset: 'rose' },
+      spotify: {
+        pinned: {
+          url: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT',
+          note: 'Bu şarkı her çaldığında aklıma sadece sen geliyorsun Ebrar ❤️',
+          by: 'kaan'
+        }
+      },
+      notes: [
+        { id: 101, author: 'kaan', text: 'Ebrar, iyi ki hayatımdasın ❤️', time: '21 Ara', liked: true }
+      ]
+    };
+
+    let state = loadLocalState();
+    let role = localStorage.getItem(LS_ROLE) || 'kaan';
+    let roomCode = localStorage.getItem(LS_ROOM) || 'kaan-ebrar-bizim-dunyamiz-9482';
+    let firebaseUrl = localStorage.getItem(LS_FB_URL) || '';
+    let prefs = loadPrefs();
+    let selectedPlaceTag = 'Evdeyim 🏠';
+    let photosCache = [];
+    let draftPhotoDataUrl = null;
+
+    // URL parametrelerini oku (?u=ebrar & ?fb=... & ?room=... & #s=...)
+    (function parseLaunchParams() {
+      const p = new URLSearchParams(window.location.search);
+      const u = p.get('u');
+      if (u === 'ebrar' || u === 'kaan') {
+        role = u;
+        localStorage.setItem(LS_ROLE, role);
+      }
+      const fb = p.get('fb');
+      if (fb && fb.startsWith('https://')) {
+        firebaseUrl = fb.replace(/\/+$/, '');
+        localStorage.setItem(LS_FB_URL, firebaseUrl);
+      }
+      const rm = p.get('room');
+      if (rm) {
+        roomCode = rm.trim();
+        localStorage.setItem(LS_ROOM, roomCode);
+      }
+      if (window.location.hash.startsWith('#s=')) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(atob(window.location.hash.slice(3))));
+          applyIncomingState(decoded);
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (e) {}
+      }
+    })();
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LS_STATE);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const p = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...p,
+          pet: { ...defaultState.pet, ...(p.pet || {}) },
+          themeConfig: { ...defaultState.themeConfig, ...(p.themeConfig || {}) },
+          spotify: { ...defaultState.spotify, ...(p.spotify || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveLocalState() {
+      try { localStorage.setItem(LS_STATE, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadPrefs() {
+      try {
+        return { liveGps: true, soundVib: true, ghostMode: false, ...JSON.parse(localStorage.getItem(LS_PREFS) || '{}') };
+      } catch (e) {
+        return { liveGps: true, soundVib: true, ghostMode: false };
+      }
+    }
+
+    function savePrefs() {
+      localStorage.setItem(LS_PREFS, JSON.stringify(prefs));
+    }
+
+    /* =========================================================================
+       2. ÇİFT MOTORLU GERÇEK ZAMANLI SENKRONİZASYON (FIREBASE + NTFY YEDEK)
+       ========================================================================= */
+    let fbDb = null;
+    let fbRoomRef = null;
+    let ntfyEventSource = null;
+    let ntfyPollTimer = null;
+
+    function setSyncIndicator(status, label) {
+      const dot = document.getElementById('sync-dot');
+      const badge = document.getElementById('sync-mode-badge');
+      const dbBadge = document.getElementById('db-status-badge');
+      const infoBox = document.getElementById('conn-info-box');
+
+      dot.className = 'sync-status-dot ' + status;
+      if (badge) badge.textContent = label;
+      if (dbBadge) dbBadge.textContent = status === 'connected' ? 'Aktif & Canlı 🟢' : 'Yedek Kanal 🟡';
+
+      if (infoBox) {
+        if (firebaseUrl) {
+          infoBox.className = 'conn-box';
+          infoBox.innerHTML = `<strong>Bulut Veritabanı Bağlı:</strong> Tüm kalpler, konum haritası ve ayarlar sunucu üzerinden gerçek zamanlı akıyor.`;
+        } else {
+          infoBox.className = 'conn-box warn';
+          infoBox.innerHTML = `<strong>Şu an Ücretsiz Yayın Kanalı Kullanılıyor:</strong> VPN veya Safari arka planında gecikme olmaması için aşağıya ücretsiz bir <strong>Firebase Realtime Database URL</strong> girmen önerilir.`;
+        }
+      }
+    }
+
+    function applyIncomingState(remote) {
+      if (!remote || typeof remote !== 'object') return;
+      const incomingTime = remote.updatedAt || 0;
+      const localTime = state.updatedAt || 0;
+
+      // Sadece daha yeni paketse veya kritik alanlar eksikse güncelle
+      if (incomingTime >= localTime) {
+        state = {
+          ...state,
+          ...remote,
+          startDate: remote.startDate || state.startDate,
+          kaanLove: Math.max(state.kaanLove || 0, remote.kaanLove || 0),
+          ebrarLove: Math.max(state.ebrarLove || 0, remote.ebrarLove || 0),
+          streak: Math.max(state.streak || 1, remote.streak || 1),
+          kaanLoc: remote.kaanLoc || state.kaanLoc,
+          ebrarLoc: remote.ebrarLoc || state.ebrarLoc,
+          pet: {
+            ...state.pet,
+            ...(remote.pet || {}),
+            xp: Math.max(state.pet?.xp || 0, remote.pet?.xp || 0)
+          },
+          themeConfig: { ...state.themeConfig, ...(remote.themeConfig || {}) },
+          spotify: { ...state.spotify, ...(remote.spotify || {}) }
+        };
+        saveLocalState();
+        applyThemeFromState();
+        renderAll();
+        checkIncomingSignal();
+      }
+    }
+
+    async function publishState(extraPhoto = null) {
+      state.updatedAt = Date.now();
+      saveLocalState();
+
+      // 1. Firebase bağlıysa doğrudan kalıcı veritabanına yaz
+      if (fbRoomRef) {
+        try {
+          await fbRoomRef.child('state').set(state);
+          if (extraPhoto && extraPhoto.id) {
+            await fbRoomRef.child('photos').child(String(extraPhoto.id)).set(extraPhoto);
+          }
+          setSyncIndicator('connected', '☁️ BULUT CANLI');
+        } catch (e) {}
+      }
+
+      // 2. Yedek kanal (ntfy.sh) yayını
+      try {
+        await fetch(`https://ntfy.sh/${encodeURIComponent(roomCode)}`, {
+          method: 'POST',
+          headers: { 'Title': 'KE_V5' },
+          body: JSON.stringify({ state, photo: extraPhoto })
+        });
+      } catch (e) {}
+    }
+
+    function initCloudSync() {
+      if (fbRoomRef) {
+        try { fbRoomRef.off(); } catch (e) {}
+        fbRoomRef = null;
+      }
+      if (ntfyEventSource) {
+        try { ntfyEventSource.close(); } catch (e) {}
+      }
+      clearInterval(ntfyPollTimer);
+
+      if (firebaseUrl && firebaseUrl.startsWith('https://')) {
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp({ databaseURL: firebaseUrl });
+          } else if (firebase.app().options.databaseURL !== firebaseUrl) {
+            firebase.app().delete().then(() => firebase.initializeApp({ databaseURL: firebaseUrl }));
+          }
+          fbDb = firebase.database();
+          fbRoomRef = fbDb.ref(`rooms/${roomCode.replace(/[^a-zA-Z0-9_-]/g, '_')}`);
+
+          fbRoomRef.child('state').on('value', (snap) => {
+            const val = snap.val();
+            setSyncIndicator('connected', '☁️ BULUT CANLI');
+            if (val) {
+              applyIncomingState(val);
+            } else {
+              // Oda boşsa ilk durumu sunucuya yaz
+              fbRoomRef.child('state').set(state);
+            }
+          });
+
+          fbRoomRef.child('photos').limitToLast(15).on('child_added', async (snap) => {
+            const p = snap.val();
+            if (p && p.id && p.dataUrl) {
+              await savePhotoToIDB(p);
+              photosCache = await getAllPhotosFromIDB();
+              renderFilmstrip();
+              renderAll();
+            }
+          });
+          return;
+        } catch (e) {
+          setSyncIndicator('offline', '⚠️ BAĞLANTI HATASI');
+        }
+      }
+
+      // Firebase yoksa ntfy.sh + 5 saniyelik aktif polling
+      setSyncIndicator('', '⚡ CANLI ODA');
+      pullFromNtfy();
+      ntfyPollTimer = setInterval(pullFromNtfy, 5000);
+
+      try {
+        ntfyEventSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(roomCode)}/sse`);
+        ntfyEventSource.onopen = () => setSyncIndicator('connected', '⚡ CANLI ODA');
+        ntfyEventSource.onmessage = async (ev) => {
+          try {
+            const outer = JSON.parse(ev.data);
+            const pkt = JSON.parse(outer.message || '{}');
+            if (pkt.state) applyIncomingState(pkt.state);
+            if (pkt.photo && pkt.photo.id && pkt.photo.dataUrl) {
+              await savePhotoToIDB(pkt.photo);
+              photosCache = await getAllPhotosFromIDB();
+              renderFilmstrip();
+              renderAll();
+            }
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+
+    async function pullFromNtfy() {
+      try {
+        const res = await fetch(`https://ntfy.sh/${encodeURIComponent(roomCode)}/json?poll=1&since=48h`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const lines = (await res.text()).trim().split('
+').filter(Boolean);
+        let newestState = null;
+        for (const line of lines) {
+          try {
+            const outer = JSON.parse(line);
+            const pkt = JSON.parse(outer.message || '{}');
+            if (pkt.state && (!newestState || (pkt.state.updatedAt || 0) > (newestState.updatedAt || 0))) {
+              newestState = pkt.state;
+            }
+            if (pkt.photo && pkt.photo.id && pkt.photo.dataUrl) {
+              await savePhotoToIDB(pkt.photo);
+            }
+          } catch (e) {}
+        }
+        photosCache = await getAllPhotosFromIDB();
+        renderFilmstrip();
+        if (newestState) applyIncomingState(newestState);
+      } catch (e) {}
+    }
+
+    async function manualForceSync() {
+      showToast('Eşitleniyor... 🔄');
+      if (fbRoomRef) {
+        const snap = await fbRoomRef.child('state').get();
+        if (snap.exists()) applyIncomingState(snap.val());
+        await publishState();
+      } else {
+        await pullFromNtfy();
+        await publishState();
+      }
+      showToast('Tüm veriler eşitlendi ✅');
+    }
+
+    // Sekme tekrar öne gelince otomatik eşitle
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        if (fbRoomRef) {
+          fbRoomRef.child('state').get().then(s => { if (s.exists()) applyIncomingState(s.val()); }).catch(() => {});
+        } else {
+          pullFromNtfy();
+        }
+        if (prefs.liveGps && !prefs.ghostMode) requestAndSyncLocation(false);
+      }
+    });
+
+    /* =========================================================================
+       3. SNAPCHAT TARZI CANLI HARİTA (LEAFLET)
+       ========================================================================= */
+    let mapInstance = null;
+    let kaanMarker = null;
+    let ebrarMarker = null;
+    let linkLine = null;
+    let geoWatchId = null;
+    let lastGpsPushAt = 0;
+
+    function initSnapMap() {
+      if (mapInstance || typeof L === 'undefined') return;
+      mapInstance = L.map('couple-leaflet-map', { zoomControl: false }).setView([41.045, 28.915], 12);
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap',
+        maxZoom: 19
+      }).addTo(mapInstance);
+
+      updateMapMarkers();
+    }
+
+    function createSnapIcon(who, label, emoji) {
+      return L.divIcon({
+        className: '',
+        html: `<div class="snap-marker-bubble">
+          <div class="snap-avatar-ring ${who}">
+            <span class="snap-pulse-ring" style="color:${who === 'ebrar' ? '#ff6b9d' : '#38bdf8'}"></span>
+            ${emoji}
+          </div>
+          <div class="snap-tag-pill">${label}</div>
+        </div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      });
+    }
+
+    function updateMapMarkers() {
+      if (!mapInstance) return;
+
+      const k = state.kaanLoc;
+      const e = state.ebrarLoc;
+
+      if (k && typeof k.lat === 'number' && typeof k.lon === 'number') {
+        const lbl = `💙 Kaan • ${k.time || ''}`;
+        if (!kaanMarker) {
+          kaanMarker = L.marker([k.lat, k.lon], { icon: createSnapIcon('kaan', lbl, '👦🏻') }).addTo(mapInstance);
+        } else {
+          kaanMarker.setLatLng([k.lat, k.lon]);
+          kaanMarker.setIcon(createSnapIcon('kaan', lbl, '👦🏻'));
+        }
+      }
+
+      if (e && typeof e.lat === 'number' && typeof e.lon === 'number') {
+        const lbl = `🩷 Ebrar • ${e.time || ''}`;
+        if (!ebrarMarker) {
+          ebrarMarker = L.marker([e.lat, e.lon], { icon: createSnapIcon('ebrar', lbl, '👧🏻') }).addTo(mapInstance);
+        } else {
+          ebrarMarker.setLatLng([e.lat, e.lon]);
+          ebrarMarker.setIcon(createSnapIcon('ebrar', lbl, '👧🏻'));
+        }
+      }
+
+      if (k && e && k.lat && e.lat) {
+        const pts = [[k.lat, k.lon], [e.lat, e.lon]];
+        if (!linkLine) {
+          linkLine = L.polyline(pts, { color: '#ff3e71', weight: 3, dashArray: '6, 8', opacity: 0.85 }).addTo(mapInstance);
+        } else {
+          linkLine.setLatLngs(pts);
+        }
+      }
+    }
+
+    function focusBothOnMap() {
+      if (!mapInstance) return;
+      const pts = [];
+      if (state.kaanLoc?.lat) pts.push([state.kaanLoc.lat, state.kaanLoc.lon]);
+      if (state.ebrarLoc?.lat) pts.push([state.ebrarLoc.lat, state.ebrarLoc.lon]);
+      if (pts.length === 2) mapInstance.fitBounds(pts, { padding: [55, 55], maxZoom: 15 });
+      else if (pts.length === 1) mapInstance.setView(pts[0], 15);
+      else showToast('Henüz haritada konum yok 📍');
+    }
+
+    function focusPartnerOnMap() {
+      if (!mapInstance) return;
+      const partnerLoc = role === 'kaan' ? state.ebrarLoc : state.kaanLoc;
+      if (partnerLoc?.lat) {
+        mapInstance.setView([partnerLoc.lat, partnerLoc.lon], 16);
+      } else {
+        showToast(role === 'kaan' ? "Ebrar henüz konum paylaşmadı 🩷" : "Kaan henüz konum paylaşmadı 💙");
+      }
+    }
+
+    function selectPlaceTag(label, btn) {
+      document.querySelectorAll('#place-tags .mood-tag').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedPlaceTag = label;
+    }
+
+    async function handlePositionUpdate(pos, showFeedback = false) {
+      if (prefs.ghostMode) {
+        if (showFeedback) showToast('Hayalet Modu açık; konum gizli 👻');
+        return;
+      }
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      const now = Date.now();
+      if (!showFeedback && now - lastGpsPushAt < 15000) return;
+      lastGpsPushAt = now;
+
+      let addr = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=tr`);
+        if (res.ok) {
+          const d = await res.json();
+          const a = d.address || {};
+          const parts = [a.suburb || a.neighbourhood || a.quarter, a.town || a.district || a.county, a.province || a.city].filter(Boolean);
+          if (parts.length) addr = parts.join(', ');
+        }
+      } catch (e) {}
+
+      const locObj = {
+        lat,
+        lon,
+        address: `${addr} (${selectedPlaceTag})`,
+        time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      if (role === 'ebrar') state.ebrarLoc = locObj;
+      else state.kaanLoc = locObj;
+
+      renderLocation();
+      updateMapMarkers();
+      if (showFeedback && mapInstance) mapInstance.setView([lat, lon], 15);
+      publishState();
+      if (showFeedback) showToast(`Harita konumu güncellendi: ${addr} 📍`);
+    }
+
+    function requestAndSyncLocation(showFeedback = false) {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => handlePositionUpdate(pos, showFeedback),
+        () => { if (showFeedback) showToast('Tarayıcıdan konum izni vermen gerekiyor 📍'); },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function startContinuousWatch() {
+      if (!navigator.geolocation || !prefs.liveGps) return;
+      if (geoWatchId !== null) navigator.geolocation.clearWatch(geoWatchId);
+      geoWatchId = navigator.geolocation.watchPosition(
+        (pos) => handlePositionUpdate(pos, false),
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+      );
+    }
+
+    function toggleContinuousWatch() {
+      prefs.liveGps = !prefs.liveGps;
+      savePrefs();
+      document.getElementById('opt-live-gps').checked = prefs.liveGps;
+      document.getElementById('live-watch-btn').textContent = prefs.liveGps ? 'Canlı: Açık 🟢' : 'Canlı: Kapalı ⚪';
+      if (prefs.liveGps) startContinuousWatch();
+      else if (geoWatchId !== null) { navigator.geolocation.clearWatch(geoWatchId); geoWatchId = null; }
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function renderLocation() {
+      document.getElementById('kaan-loc-addr').textContent = state.kaanLoc?.address || 'Konum bekleniyor...';
+      document.getElementById('kaan-loc-time').textContent = state.kaanLoc ? `Saat ${state.kaanLoc.time}` : '-';
+      document.getElementById('ebrar-loc-addr').textContent = state.ebrarLoc?.address || 'Konum bekleniyor...';
+      document.getElementById('ebrar-loc-time').textContent = state.ebrarLoc ? `Saat ${state.ebrarLoc.time}` : '-';
+
+      const distEl = document.getElementById('bridge-distance-text');
+      const wDistEl = document.getElementById('w-dist-status');
+      if (state.kaanLoc?.lat && state.ebrarLoc?.lat) {
+        const km = haversineKm(state.kaanLoc.lat, state.kaanLoc.lon, state.ebrarLoc.lat, state.ebrarLoc.lon);
+        const label = km < 1 ? `${Math.round(km * 1000)} m ❤️` : `${km.toFixed(1)} km ❤️`;
+        distEl.textContent = label;
+        wDistEl.textContent = `📍 Haritada aramızda ${label}`;
+      } else {
+        distEl.textContent = 'Konum Bekleniyor';
+        wDistEl.textContent = '📍 Haritayı görmek için Konum sekmesine dokun';
+      }
+      updateMapMarkers();
+    }
+
+    /* =========================================================================
+       4. INDEXEDDB FOTOĞRAF DEPOSU
+       ========================================================================= */
+    const IDB_NAME = 'KaanEbrarMemoriesV5';
+    const IDB_STORE = 'photos';
+    let dbInstance = null;
+
+    function openPhotoDB() {
+      return new Promise((resolve) => {
+        if (dbInstance) return resolve(dbInstance);
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = (e) => { dbInstance = e.target.result; resolve(dbInstance); };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function savePhotoToIDB(photoObj) {
+      const db = await openPhotoDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(photoObj);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    }
+
+    async function getAllPhotosFromIDB() {
+      const db = await openPhotoDB();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = () => {
+          const arr = req.result || [];
+          arr.sort((a, b) => b.id - a.id);
+          resolve(arr);
+        };
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    /* =========================================================================
+       5. AYARLAR KONTROL MERKEZİ İŞLEMLERİ
+       ========================================================================= */
+    function saveConnectionSettings() {
+      const fbInp = document.getElementById('set-firebase-url').value.trim().replace(/\/+$/, '');
+      const rmInp = document.getElementById('set-room-code').value.trim();
+
+      if (fbInp && !fbInp.startsWith('https://')) {
+        return showToast('Firebase adresi https:// ile başlamalı');
+      }
+      firebaseUrl = fbInp;
+      localStorage.setItem(LS_FB_URL, firebaseUrl);
+
+      if (rmInp) {
+        roomCode = rmInp;
+        localStorage.setItem(LS_ROOM, roomCode);
+      }
+
+      initCloudSync();
+      publishState();
+      showToast('Bağlantı ayarları kaydedildi ☁️');
+    }
+
+    function saveRelationshipSettings() {
+      const sDate = document.getElementById('set-start-date').value;
+      if (sDate) state.startDate = sDate;
+      updateTimers();
+      renderAll();
+      publishState();
+      showToast('Tarih ve tercihler kaydedildi ✨');
+    }
+
+    function toggleSettingPref(key, val) {
+      prefs[key] = val;
+      savePrefs();
+      if (key === 'liveGps') {
+        document.getElementById('live-watch-btn').textContent = val ? 'Canlı: Açık 🟢' : 'Canlı: Kapalı ⚪';
+        if (val) startContinuousWatch();
+        else if (geoWatchId !== null) { navigator.geolocation.clearWatch(geoWatchId); geoWatchId = null; }
+      }
+      showToast('Ayar güncellendi ✅');
+    }
+
+    function shareConfigInviteLink() {
+      const base = window.location.href.split('?')[0].split('#')[0];
+      const target = role === 'kaan' ? 'ebrar' : 'kaan';
+      const params = new URLSearchParams();
+      params.set('u', target);
+      params.set('room', roomCode);
+      if (firebaseUrl) params.set('fb', firebaseUrl);
+
+      const slim = {
+        updatedAt: Date.now(),
+        startDate: state.startDate,
+        kaanLove: state.kaanLove,
+        ebrarLove: state.ebrarLove,
+        pet: { ...state.pet, logs: (state.pet.logs || []).slice(0, 3) }
+      };
+      const encoded = btoa(encodeURIComponent(JSON.stringify(slim)));
+      const fullLink = `${base}?${params.toString()}#s=${encoded}`;
+
+      copyTextToClipboard(fullLink);
+      showToast("Tüm ayarlı davet linki kopyalandı! WhatsApp'tan Ebrar'a at 📲");
+    }
+
+    async function resetLocalCacheHard() {
+      if ('caches' in window) {
+        const names = await caches.keys();
+        await Promise.all(names.map(n => caches.delete(n)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+      showToast('Önbellek temizlendi, sayfa yenileniyor...');
+      setTimeout(() => window.location.reload(), 600);
+    }
+
+    /* =========================================================================
+       6. KALP, DUYGU DÜRTMESİ, ŞİLA, FOTOĞRAF & TEMALAR
+       ========================================================================= */
+    let tempObRole = role;
+    function selectOnboardingRole(r) {
+      tempObRole = r;
+      document.getElementById('ob-kaan').style.borderColor = r === 'kaan' ? '#38bdf8' : 'var(--card-border)';
+      document.getElementById('ob-ebrar').style.borderColor = r === 'ebrar' ? '#ff6b9d' : 'var(--card-border)';
+    }
+
+    async function completeOnboarding() {
+      role = tempObRole;
+      localStorage.setItem(LS_ROLE, role);
+      localStorage.setItem(LS_ONBOARDED, '1');
+      document.getElementById('onboarding-modal').classList.remove('show');
+      updateRoleUI();
+      if ('Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      requestAndSyncLocation(true);
+      startContinuousWatch();
+      showToast(role === 'ebrar' ? 'Hoş geldin Ebrar 🩷' : 'Hoş geldin Kaan 💙');
+    }
+
+    function switchRole(r) {
+      role = r;
+      localStorage.setItem(LS_ROLE, role);
+      updateRoleUI();
+      renderAll();
+      showToast(role === 'ebrar' ? 'Aktif Profil: Ebrar 🩷' : 'Aktif Profil: Kaan 💙');
+    }
+
+    function updateRoleUI() {
+      document.getElementById('pill-kaan').className = 'role-pill' + (role === 'kaan' ? ' active-kaan' : '');
+      document.getElementById('pill-ebrar').className = 'role-pill' + (role === 'ebrar' ? ' active-ebrar' : '');
+      document.getElementById('active-role-label').textContent = role === 'ebrar' ? 'Ebrar 🩷' : 'Kaan 💙';
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+      if (tab === 'social') {
+        initSnapMap();
+        setTimeout(() => { if (mapInstance) { mapInstance.invalidateSize(); focusBothOnMap(); } }, 180);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function updateTimers() {
+      const startMs = new Date(state.startDate || '2026-12-21T00:00').getTime();
+      const diff = Math.max(0, Date.now() - startMs);
+      const sec = Math.floor(diff / 1000);
+      const days = Math.floor(sec / 86400);
+
+      document.getElementById('t-days').textContent = days;
+      document.getElementById('t-hours').textContent = String(Math.floor((sec % 86400) / 3600)).padStart(2, '0');
+      document.getElementById('t-mins').textContent = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      document.getElementById('t-secs').textContent = String(sec % 60).padStart(2, '0');
+      document.getElementById('w-days-val').textContent = `${days} Gün`;
+      document.getElementById('w-next-anniv').textContent = `Yıldönümüne ${365 - (days % 365)} gün`;
+
+      const dObj = new Date(state.startDate || '2026-12-21T00:00');
+      if (!isNaN(dObj.getTime())) {
+        document.getElementById('badge-start-date').textContent =
+          dObj.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+    }
+    setInterval(updateTimers, 1000);
+
+    function incrementLove(e) {
+      if (role === 'ebrar') state.ebrarLove = (state.ebrarLove || 0) + 1;
+      else state.kaanLove = (state.kaanLove || 0) + 1;
+
+      if (prefs.soundVib) {
+        if (navigator.vibrate) navigator.vibrate(30);
+        playTone(783.99, 0.35, 0.035);
+      }
+      spawnBurstHearts(e?.clientX || window.innerWidth / 2, e?.clientY || window.innerHeight / 2, 16);
+      renderAll();
+      publishState();
+    }
+
+    function sendSamimiSignal(text, emoji) {
+      const sig = {
+        id: Date.now(),
+        from: role,
+        text,
+        emoji,
+        time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+      };
+      state.latestSignal = sig;
+      localStorage.setItem(LS_LAST_SIG, String(sig.id));
+      if (prefs.soundVib) playTone(880, 0.4, 0.035);
+      spawnBurstHearts(window.innerWidth / 2, window.innerHeight / 2, 18);
+      publishState();
+      showToast(`Gönderildi: ${text}`);
+    }
+
+    function sendCustomSamimiSignal() {
+      const inp = document.getElementById('custom-signal-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      sendSamimiSignal(val, '💌');
+    }
+
+    function checkIncomingSignal() {
+      const sig = state.latestSignal;
+      if (sig && sig.id && sig.from !== role && String(sig.id) !== localStorage.getItem(LS_LAST_SIG)) {
+        localStorage.setItem(LS_LAST_SIG, String(sig.id));
+        document.getElementById('inc-emoji').textContent = sig.emoji || '❤️';
+        document.getElementById('inc-from').textContent = sig.from === 'ebrar' ? "Ebrar'dan Özel Mesaj 🩷" : "Kaan'dan Özel Mesaj 💙";
+        document.getElementById('inc-text').textContent = sig.text;
+        document.getElementById('inc-time').textContent = `Saat ${sig.time}`;
+        document.getElementById('incoming-signal-modal').classList.add('show');
+        if (prefs.soundVib && navigator.vibrate) navigator.vibrate([80, 50, 80]);
+      }
+    }
+
+    function replyToSignal(replyText) {
+      document.getElementById('incoming-signal-modal').classList.remove('show');
+      sendSamimiSignal(replyText, '❤️');
+    }
+
+    let reminderIdx = 0;
+    function cycleDailyReminder(silent = false) {
+      const pName = state.pet?.name || 'Şila';
+      const list = [
+        { e: '🐾', t: `<strong>${pName} hatırlatıyor:</strong> Birbirinize kalp atmayı unutmayın! ❤️` },
+        { e: '🗺️', t: `<strong>Canlı Harita:</strong> Harita sekmesinden nerede olduğunuzu görebilirsiniz!` },
+        { e: '📸', t: `<strong>Anı Şeridi:</strong> Bugünden tatlı bir fotoğraf ekleyelim!` }
+      ];
+      reminderIdx = (reminderIdx + 1) % list.length;
+      document.getElementById('mascot-emoji').textContent = list[reminderIdx].e;
+      document.getElementById('mascot-text').innerHTML = list[reminderIdx].t;
+    }
+
+    function handlePhotoFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 640;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          draftPhotoDataUrl = c.toDataURL('image/jpeg', 0.68);
+          document.getElementById('photo-draft-img').src = draftPhotoDataUrl;
+          document.getElementById('photo-draft-wrap').classList.add('show');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function cancelDraftPhoto() {
+      draftPhotoDataUrl = null;
+      document.getElementById('photo-draft-wrap').classList.remove('show');
+      document.getElementById('photo-caption-input').value = '';
+    }
+
+    async function saveAndSendPhoto() {
+      if (!draftPhotoDataUrl) return;
+      const now = new Date();
+      const caption = document.getElementById('photo-caption-input').value.trim() || 'Birlikte güzel bir an ❤️';
+      const photoObj = {
+        id: Date.now(),
+        by: role,
+        caption,
+        dateText: now.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        dataUrl: draftPhotoDataUrl
+      };
+      await savePhotoToIDB(photoObj);
+      photosCache = await getAllPhotosFromIDB();
+      state.latestPhotoThumb = draftPhotoDataUrl;
+      cancelDraftPhoto();
+      renderAll();
+      renderFilmstrip();
+      publishState(photoObj);
+      showToast('Fotoğraf anı şeridine eklendi 📸');
+    }
+
+    function renderFilmstrip() {
+      const track = document.getElementById('filmstrip-track');
+      document.getElementById('photo-count-badge').textContent = `${photosCache.length} Kare`;
+      track.innerHTML = '';
+      if (photosCache.length === 0) {
+        track.innerHTML = `<div style="color:#a1a1aa; font-size:0.76rem; padding:30px 16px; text-align:center; width:100%;">Henüz fotoğraf eklenmedi 📸</div>`;
+        return;
+      }
+      photosCache.forEach(p => {
+        const frame = document.createElement('div');
+        frame.className = 'film-frame';
+        const who = p.by === 'ebrar' ? '🩷 Ebrar' : '💙 Kaan';
+        frame.innerHTML = `<img src="${p.dataUrl}" alt="Anı" /><div class="film-caption"></div><div class="film-meta"><span>${who}</span><span>${p.dateText || ''}</span></div>`;
+        frame.querySelector('.film-caption').textContent = p.caption;
+        frame.onclick = () => {
+          document.getElementById('viewer-img').src = p.dataUrl;
+          document.getElementById('viewer-caption').textContent = p.caption;
+          document.getElementById('viewer-meta').textContent = `${who} • ${p.dateText}`;
+          document.getElementById('photo-viewer-modal').classList.add('show');
+        };
+        track.appendChild(frame);
+      });
+    }
+
+    function openRenamePetModal() {
+      document.getElementById('rename-pet-input').value = state.pet?.name || 'Şila';
+      document.getElementById('pet-rename-modal').classList.add('show');
+    }
+
+    function confirmRenamePet() {
+      const val = document.getElementById('rename-pet-input').value.trim();
+      if (!val) return;
+      state.pet.name = val;
+      document.getElementById('pet-rename-modal').classList.remove('show');
+      renderAll();
+      publishState();
+    }
+
+    function changePetSpecies(sp) { state.pet.species = sp; renderPet(); publishState(); }
+
+    function petAction(type) {
+      const actor = role === 'ebrar' ? 'Ebrar 🩷' : 'Kaan 💙';
+      const p = state.pet;
+      const pName = p.name || 'Şila';
+      if (type === 'sleep') {
+        p.sleeping = !p.sleeping;
+        if (!p.sleeping) p.energy = Math.min(100, (p.energy || 70) + 25);
+      } else {
+        p.sleeping = false;
+        p.xp = (p.xp || 0) + 15;
+        if (type === 'feed') { p.hunger = Math.min(100, (p.hunger || 70) + 20); p.happy = Math.min(100, (p.happy || 70) + 8); }
+        if (type === 'pet') { p.happy = Math.min(100, (p.happy || 70) + 18); }
+        if (type === 'play') { p.happy = Math.min(100, (p.happy || 70) + 20); p.energy = Math.max(15, (p.energy || 80) - 10); }
+      }
+      p.logs = p.logs || [];
+      p.logs.unshift({ text: `${actor} ${pName} ile ilgilendi 🐾`, time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) });
+      if (p.logs.length > 10) p.logs.length = 10;
+      renderAll();
+      publishState();
+    }
+
+    function buildPetSVG(species) {
+      const palettes = {
+        cat: { main: '#ffb5c8', ear: '#ff7597', belly: '#fff0f5', nose: '#e11d48' },
+        dog: { main: '#e6b88a', ear: '#a47148', belly: '#fff8f0', nose: '#3f2305' },
+        panda: { main: '#ffffff', ear: '#1f2937', belly: '#f3f4f6', nose: '#111827' },
+        fox: { main: '#fb923c', ear: '#9a3412', belly: '#fff7ed', nose: '#1f2937' }
+      };
+      const p = palettes[species] || palettes.cat;
+      return `<svg viewBox="0 0 120 120" width="100%" height="100%">
+        <polygon points="30,46 38,20 52,38" fill="${p.ear}"/><polygon points="90,46 82,20 68,38" fill="${p.ear}"/>
+        <ellipse cx="60" cy="86" rx="28" ry="24" fill="${p.main}"/>
+        <ellipse cx="60" cy="88" rx="17" ry="15" fill="${p.belly}"/>
+        <circle cx="60" cy="58" r="30" fill="${p.main}"/>
+        <circle cx="48" cy="60" r="5" fill="#1f2937"/><circle cx="72" cy="60" r="5" fill="#1f2937"/>
+        <polygon points="57,67 63,67 60,71" fill="${p.nose}"/>
+        <path d="M54 73 Q60 78 66 73" stroke="#1f2937" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function renderPet() {
+      const p = state.pet;
+      const pName = p.name || 'Şila';
+      const lvl = Math.floor((p.xp || 0) / 100) + 1;
+      document.getElementById('nav-pet-lbl').textContent = pName;
+      document.getElementById('pet-header-title').textContent = `🐾 ${pName} • Seviye ${lvl}`;
+      document.getElementById('pet-xp-text').textContent = `${(p.xp || 0) % 100} / 100 XP`;
+      document.getElementById('pet-xp-fill').style.width = `${(p.xp || 0) % 100}%`;
+      document.getElementById('stat-hunger').textContent = `${p.hunger ?? 85}%`;
+      document.getElementById('stat-happy').textContent = `${p.happy ?? 90}%`;
+      document.getElementById('stat-energy').textContent = `${p.energy ?? 80}%`;
+      document.getElementById('w-pet-status').textContent = `🐾 ${pName} (Sv.${lvl}) • Mutluluk %${p.happy ?? 90}`;
+      document.getElementById('pet-svg-container').innerHTML = buildPetSVG(p.species || 'cat');
+    }
+
+    function toSpotifyEmbedUrl(rawUrl) {
+      const m = (rawUrl || '').match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
+      return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0` : 'https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT?utm_source=generator&theme=0';
+    }
+
+    function addSpotifySong() {
+      const url = document.getElementById('sp-url-input').value.trim();
+      const note = document.getElementById('sp-note-input').value.trim() || 'Senin için seçtim ❤️';
+      if (!url.includes('spotify.com')) return showToast('Geçerli bir Spotify linki yapıştırın 🎧');
+      state.spotify.pinned = { url, note, by: role };
+      document.getElementById('sp-url-input').value = '';
+      document.getElementById('sp-note-input').value = '';
+      renderSpotify();
+      publishState();
+      showToast('Bizim Şarkımız güncellendi 🎧');
+    }
+
+    function renderSpotify() {
+      const pinned = state.spotify?.pinned || defaultState.spotify.pinned;
+      document.getElementById('pinned-sp-note').textContent = `"${pinned.note}"`;
+      const embedUrl = toSpotifyEmbedUrl(pinned.url);
+      const wrap = document.getElementById('pinned-sp-embed');
+      if (wrap.getAttribute('data-src') !== embedUrl) {
+        wrap.setAttribute('data-src', embedUrl);
+        wrap.innerHTML = `<iframe src="${embedUrl}" style="width:100%; height:152px; border:none;" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+      }
+    }
+
+    document.getElementById('note-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('note-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      state.notes = state.notes || [];
+      state.notes.unshift({
+        id: Date.now(),
+        author: role,
+        text: txt,
+        time: new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+      });
+      inp.value = '';
+      renderNotes();
+      publishState();
+      showToast('Not gönderildi 💌');
+    });
+
+    function renderNotes() {
+      const list = document.getElementById('notes-list');
+      list.innerHTML = '';
+      (state.notes || []).forEach(n => {
+        const card = document.createElement('div');
+        card.style.cssText = `background:rgba(0,0,0,0.18); border:1px solid var(--card-border); border-left:3px solid ${n.author === 'ebrar' ? 'var(--pink-ebrar)' : 'var(--blue-kaan)'}; border-radius:12px; padding:8px 10px;`;
+        card.innerHTML = `<div style="display:flex; justify-content:space-between; font-size:0.69rem; color:var(--text-muted); margin-bottom:2px;"><strong>${n.author === 'ebrar' ? '🩷 Ebrar' : '💙 Kaan'}</strong><span>${n.time || ''}</span></div><div style="font-size:0.82rem;" class="nt"></div>`;
+        card.querySelector('.nt').textContent = n.text;
+        list.appendChild(card);
+      });
+    }
+
+    function applyPresetTheme(presetName, btn) {
+      document.documentElement.setAttribute('data-theme', presetName);
+      state.themeConfig.preset = presetName;
+      document.querySelectorAll('.theme-option').forEach(el => el.classList.toggle('active', el.getAttribute('data-t') === presetName));
+      if (btn) { saveLocalState(); publishState(); showToast('Tema uygulandı 🎨'); }
+    }
+
+    function applyThemeFromState() {
+      applyPresetTheme(state.themeConfig?.preset || 'rose', null);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    function sharePartnerInvite(targetRole) {
+      const base = window.location.href.split('?')[0].split('#')[0];
+      const params = new URLSearchParams();
+      params.set('u', targetRole);
+      params.set('room', roomCode);
+      if (firebaseUrl) params.set('fb', firebaseUrl);
+      copyTextToClipboard(`${base}?${params.toString()}`);
+      showToast("Ebrar'a özel link kopyalandı 🩷");
+    }
+
+    function renderAll() {
+      const kL = state.kaanLove || 0;
+      const eL = state.ebrarLove || 0;
+      const tot = kL + eL;
+      document.getElementById('kaan-love-num').textContent = kL.toLocaleString('tr-TR');
+      document.getElementById('ebrar-love-num').textContent = eL.toLocaleString('tr-TR');
+      document.getElementById('total-love-num').textContent = tot.toLocaleString('tr-TR');
+      document.getElementById('w-love-val').textContent = tot.toLocaleString('tr-TR');
+      document.getElementById('streak-badge').textContent = `🔥 ${state.streak || 1} Gün`;
+
+      const thumbBox = document.getElementById('w-last-photo-thumb');
+      const latestImg = photosCache[0]?.dataUrl || state.latestPhotoThumb;
+      if (latestImg) thumbBox.innerHTML = `<img src="${latestImg}" alt="Anı" />`;
+
+      document.getElementById('set-start-date').value = state.startDate || '2026-12-21T00:00';
+      document.getElementById('set-room-code').value = roomCode;
+      document.getElementById('set-firebase-url').value = firebaseUrl;
+      document.getElementById('opt-live-gps').checked = Boolean(prefs.liveGps);
+      document.getElementById('opt-sound-vib').checked = Boolean(prefs.soundVib);
+      document.getElementById('opt-ghost-mode').checked = Boolean(prefs.ghostMode);
+
+      renderPet();
+      renderLocation();
+      renderSpotify();
+      renderNotes();
+    }
+
+    // Ses & Kalp Efekti
+    let audioCtx = null, pianoOn = false, pianoTimer = null, pStep = 0;
+    const notesHz = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 440, 523.25];
+    function playTone(freq, dur = 0.4, vol = 0.03) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(vol, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + dur + 0.04);
+      } catch (e) {}
+    }
+
+    function togglePiano() {
+      const btn = document.getElementById('music-btn');
+      if (!pianoOn) {
+        pianoOn = true; btn.classList.add('active'); btn.textContent = '🎶';
+        const loop = () => { if (!pianoOn) return; playTone(notesHz[pStep % notesHz.length], 1.1, 0.025); pStep++; pianoTimer = setTimeout(loop, 560); };
+        loop();
+      } else {
+        pianoOn = false; btn.classList.remove('active'); btn.textContent = '🎵'; clearTimeout(pianoTimer);
+      }
+    }
+
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let cw = (canvas.width = window.innerWidth), ch = (canvas.height = window.innerHeight);
+    window.addEventListener('resize', () => { cw = canvas.width = window.innerWidth; ch = canvas.height = window.innerHeight; });
+    const burstList = [];
+    function spawnBurstHearts(x, y, count) {
+      const cols = ['#ff3e71', '#ff85a2', '#38bdf8', '#ffd166'];
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count;
+        const spd = Math.random() * 4 + 2;
+        burstList.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2, s: Math.random() * 10 + 7, c: cols[i % cols.length], a: 1 });
+      }
+    }
+    function animateFx() {
+      ctx.clearRect(0, 0, cw, ch);
+      for (let i = burstList.length - 1; i >= 0; i--) {
+        const b = burstList[i];
+        b.x += b.vx; b.y += b.vy; b.vy += 0.1; b.a -= 0.022;
+        if (b.a <= 0) { burstList.splice(i, 1); continue; }
+        ctx.save(); ctx.translate(b.x, b.y); ctx.globalAlpha = b.a; ctx.fillStyle = b.c;
+        ctx.beginPath(); ctx.arc(0, 0, b.s * 0.45, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      requestAnimationFrame(animateFx);
+    }
+    animateFx();
+
+    // Başlat
+    (async function boot() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      applyThemeFromState();
+      updateRoleUI();
+      if (!localStorage.getItem(LS_ONBOARDED)) {
+        selectOnboardingRole(role);
+        document.getElementById('onboarding-modal').classList.add('show');
+      } else {
+        requestAndSyncLocation(false);
+        startContinuousWatch();
+      }
+      photosCache = await getAllPhotosFromIDB();
+      updateTimers();
+      renderAll();
+      renderFilmstrip();
+      initCloudSync();
+    })();
+  </script>
+</body>
+</html>
